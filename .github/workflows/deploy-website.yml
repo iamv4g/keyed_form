@@ -29,9 +29,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pinned to 3.47.x: Flutter 3.50's flutter_test pins test_api 0.7.14,
+      # which needs test >=1.31.2 and so analyzer >=13, while jaspr_builder /
+      # jaspr_cli (website, up to 0.23.5) still require analyzer ^12.1.0 — the
+      # workspace doesn't resolve. Lift once jaspr allows analyzer 13.
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.x
 
       - name: Cache pub dependencies
         uses: actions/cache@v4
