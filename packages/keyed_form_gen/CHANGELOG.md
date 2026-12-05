@@ -1,3 +1,17 @@
+## 0.2.3
+
+- Generated `.kfg.dart` files now start with `// dart format width=80`, the
+  marker `source_gen`'s own part formatter writes. Without it, a package whose
+  `analysis_options.yaml` sets a `formatter: page_width` other than 80 had
+  every generated file reflowed by `dart format`, and then reflowed back by
+  the next `build_runner` run. Re-run `build_runner build` once to pick it up.
+  `dart format` honors the marker only in the tall style (language version
+  3.7 and later).
+
+- Generated code is formatted with the input library's language version
+  instead of always the latest one, so a package below Dart 3.7 gets the
+  short style its own `dart format` uses.
+
 ## 0.2.2
 
 - Allow analyzer 14.

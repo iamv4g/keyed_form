@@ -13,8 +13,10 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:dart_style/dart_style.dart';
 import 'package:keyed_form_gen/src/ast_arguments.dart';
+import 'package:keyed_form_gen/src/format_output.dart';
 import 'package:keyed_form_gen/src/generators/data_class_generator.dart';
-import 'package:keyed_form_gen/src/generators/preamble.dart';
+import 'package:keyed_form_gen/src/generators/preamble.dart'
+    show generatedPreamble;
 import 'package:keyed_form_gen/src/models/schema_model.dart';
 import 'package:keyed_form_gen/src/schema_parser.dart';
 
@@ -109,9 +111,7 @@ void main(List<String> args) {
     // is false there, so no generator-description banner follows it either).
     final full =
         '''
-// GENERATED CODE - DO NOT MODIFY BY HAND
-
-$generatedIgnoreComment
+$generatedFileHeader
 
 $partOf
 
