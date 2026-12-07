@@ -45,9 +45,9 @@ ClientOptions get defaultClientOptions => ClientOptions(
   clients: {
     'copy_button': ClientLoader(
       (p) => _copy_button.CopyButton(
-        text: p['text'] as String,
-        label: p['label'] as String,
-        classes: p['classes'] as String,
+        text: p.get<String>('text'),
+        label: p.get<String>('label'),
+        classes: p.get<String>('classes'),
       ),
       loader: _copy_button.loadLibrary,
     ),
@@ -65,9 +65,9 @@ ClientOptions get defaultClientOptions => ClientOptions(
     ),
     'copy_page': ClientLoader(
       (p) => _copy_page.CopyPageButton(
-        markdown: p['markdown'] as String,
-        markdownUrl: p['markdownUrl'] as String,
-        editUrl: p['editUrl'] as String,
+        markdown: p.get<String>('markdown'),
+        markdownUrl: p.get<String>('markdownUrl'),
+        editUrl: p.get<String>('editUrl'),
       ),
       loader: _copy_page.loadLibrary,
     ),
@@ -81,16 +81,20 @@ ClientOptions get defaultClientOptions => ClientOptions(
     ),
     'docs_search': ClientLoader(
       (p) => _docs_search.DocsSearch(
-        entries: (p['entries'] as List<Object?>)
-            .map((i) => (i as Map<String, Object?>).cast<String, String>())
+        entries: p
+            .get<List<Object?>>('entries')
+            .cast<Map<String, Object?>>()
+            .map((i) => i.cast<String, String>())
             .toList(),
       ),
       loader: _docs_search.loadLibrary,
     ),
     'docs_toc': ClientLoader(
       (p) => _docs_toc.DocsToc(
-        entries: (p['entries'] as List<Object?>)
-            .map((i) => (i as Map<String, Object?>).cast<String, String>())
+        entries: p
+            .get<List<Object?>>('entries')
+            .cast<Map<String, Object?>>()
+            .map((i) => i.cast<String, String>())
             .toList(),
       ),
       loader: _docs_toc.loadLibrary,

@@ -10,10 +10,10 @@ resolution: workspace
 
 dependencies:
   dnd_kit_jaspr: ^0.6.0
-  jaspr: ^0.23.4
-  jaspr_content: ^0.5.4
+  jaspr: ^0.24.0-beta.2
+  jaspr_content: ^0.6.0-beta.1
   jaspr_lucide: ^0.55.0
-  jaspr_router: ^0.9.0
+  jaspr_router: ^0.10.0-beta.2
   keyed_form: ^0.2.0
   keyed_form_schema: ^0.2.0
   syntax_highlight_lite: ^0.0.1
@@ -21,13 +21,18 @@ dependencies:
 
 dev_dependencies:
   build_runner: ^2.10.0
-  build_web_compilers: ">=4.0.0 <4.8.6"
-  jaspr_builder: ^0.23.4
-  jaspr_cli: ^0.23.4
-  jaspr_test: ^0.23.4
+  build_web_compilers: ^4.8.11
+  jaspr_builder: ^0.24.0-beta.2
+  jaspr_cli: ^0.24.0-beta.2
+  jaspr_test: ^0.24.0-beta.2
   keyed_form_gen: ^0.2.0
   lints: ^6.0.0
   test: ^1.31.1
 
 jaspr:
   mode: static
+
+# jaspr_lucide (through 0.73.0) and dnd_kit_jaspr (0.6.0) still declare
+# jaspr ^0.23.0; both build and run on 0.24. Drop this once they allow it.
+dependency_overrides:
+  jaspr: 0.24.0-beta.2
