@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A short "what this screen demonstrates" blurb, placed at the top of every
 /// demo screen so the pattern is explained right where it's shown, not only

@@ -2,7 +2,7 @@
 // the app-bar "Unsaved" chip and the live state panel shown beside the form
 // on wide viewports.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:keyed_form_flutter/keyed_form_flutter.dart';
 
 import 'tour_schema.dart';

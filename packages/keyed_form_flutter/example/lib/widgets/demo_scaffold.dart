@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The chrome every demo screen shares — an `AppBar` over a body that's
 /// optionally centered and width-capped — pulled out so a screen's own

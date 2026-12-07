@@ -2,7 +2,7 @@
 // (tour_builder_screen.dart) owns the controller, the actions and the
 // scroll-to-error orchestration; this file is just layout + field bindings.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:keyed_form_flutter/keyed_form_flutter.dart';
 
 import '../fields.dart';

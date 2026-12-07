@@ -19,6 +19,11 @@
 // Rebuild counts are exact; µs are real-ish — read the SCALING (does a curve
 // bend upward with N?), not the absolute values. JSON lands in
 // benchmark_results/aot_*.json.
+// Stays on package:flutter/material (deprecated since Flutter 3.47): the
+// libraries benchmarked here (reactive_forms, flutter_form_builder 10.3.x)
+// build package:flutter/material widgets, which need a Material ancestor
+// from the same library — material_ui's would not be found.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
