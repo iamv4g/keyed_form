@@ -27,17 +27,23 @@ void main() {
         );
 
         expect(
-          TourFields.hotel(hotelClientId: hotel1.clientId).hotelName.getOrNull(tour),
+          TourFields.hotel(
+            hotelClientId: hotel1.clientId,
+          ).hotelName.getOrNull(tour),
           'Kyoto Grand Hotel',
         );
         expect(
-          TourFields.hotel(hotelClientId: hotel1.clientId).hotelPrice.getOrNull(tour),
+          TourFields.hotel(
+            hotelClientId: hotel1.clientId,
+          ).hotelPrice.getOrNull(tour),
           '20000',
         );
         expect(HotelFields.hotelName.get(hotel1), 'Kyoto Grand Hotel');
 
         expect(
-          TourFields.hotel(hotelClientId: hotel2.clientId).hotelName.getOrNull(tour),
+          TourFields.hotel(
+            hotelClientId: hotel2.clientId,
+          ).hotelName.getOrNull(tour),
           'Osaka Royal Hotel',
         );
 
@@ -46,7 +52,9 @@ void main() {
           hotelClientId: hotel1.clientId,
         ).hotelName.set(tour, 'Kyoto Grand Hotel (Renovated)');
         expect(
-          TourFields.hotel(hotelClientId: hotel1.clientId).hotelName.getOrNull(tour),
+          TourFields.hotel(
+            hotelClientId: hotel1.clientId,
+          ).hotelName.getOrNull(tour),
           'Kyoto Grand Hotel (Renovated)',
         );
       },
