@@ -1,4 +1,9 @@
 import 'package:advanced_forms/advanced_forms.dart';
+// Stays on package:flutter/material (deprecated since Flutter 3.47): the
+// libraries benchmarked here (reactive_forms, flutter_form_builder 10.3.x)
+// build package:flutter/material widgets, which need a Material ancestor
+// from the same library — material_ui's would not be found.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../scenario.dart';

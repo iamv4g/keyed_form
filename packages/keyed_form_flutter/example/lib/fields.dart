@@ -4,7 +4,7 @@
 // aren't one field, use `keyed_form_flutter`'s [KeyedFormSelector] (a slice)
 // or [KeyedFormBuilder] (the whole controller).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:keyed_form_flutter/keyed_form_flutter.dart';
 
 class KeyedText<R> extends StatelessWidget {
