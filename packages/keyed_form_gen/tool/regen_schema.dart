@@ -111,7 +111,7 @@ void main(List<String> args) {
     // is false there, so no generator-description banner follows it either).
     final full =
         '''
-$generatedFileHeader
+${generatedFileHeader()}
 
 $partOf
 
