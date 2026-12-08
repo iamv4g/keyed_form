@@ -1,3 +1,24 @@
+## 0.2.4
+
+- New `page_width` builder option: generated `.kfg.dart` files are formatted
+  at that width and carry `// dart format width=<page_width>` instead of the
+  fixed 80. Set it in `build.yaml` to match the `formatter: page_width` in
+  your `analysis_options.yaml`:
+
+  ```yaml
+  targets:
+    $default:
+      builders:
+        keyed_form_gen:
+          options:
+            page_width: 120
+  ```
+
+  Without the option nothing changes (80). A value that is not a positive
+  integer fails the build. Below Dart 3.7 (short style), `dart format`
+  ignores the width marker, so there the option is what keeps generated
+  files stable: set it to your `page_width`.
+
 ## 0.2.3
 
 - Generated `.kfg.dart` files now start with `// dart format width=80`, the

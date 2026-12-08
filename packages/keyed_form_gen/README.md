@@ -98,6 +98,24 @@ top level for no reason.
 dart run build_runner build
 ```
 
+Generated files are formatted at 80 columns and start with
+`// dart format width=80`, so your own `dart format` leaves them alone
+whatever your `formatter: page_width` is. To generate at your project's
+width instead, set the `page_width` option in `build.yaml`:
+
+```yaml
+targets:
+  $default:
+    builders:
+      keyed_form_gen:
+        options:
+          page_width: 120
+```
+
+Below Dart 3.7 (short style), `dart format` ignores the width marker and
+always uses your `page_width`; there, set this option to the same value so
+generated files don't change on every format.
+
 ### 3. Use Generated Code
 
 The generator produces (for the schema above):

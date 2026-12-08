@@ -3,8 +3,11 @@
 // files and every `dart format` reformats them back. These tests format a
 // part the way `lib/builder.dart` does, then run it through a formatter
 // configured the way a consumer might be (`page_width: 120`, a pre-3.7
-// language version) and expect no change.
+// language version) and expect no change, at the default width and at a
+// `page_width` builder option.
+import 'package:build/build.dart';
 import 'package:dart_style/dart_style.dart';
+import 'package:keyed_form_gen/builder.dart';
 import 'package:keyed_form_gen/src/format_output.dart';
 import 'package:keyed_form_gen/src/generators/preamble.dart';
 import 'package:pub_semver/pub_semver.dart';
@@ -17,7 +20,10 @@ part of 'input.dart';
 final value = someFunction(argumentNumberOne, argumentNumberTwo, argumentNumberThree);
 ''';
 
-const _part = '$generatedFileHeader\n\n$_body';
+final _part = '${generatedFileHeader()}\n\n$_body';
+
+/// [_part] with the header a `page_width: 120` builder option writes.
+final _part120 = '${generatedFileHeader(120)}\n\n$_body';
 
 final _shortStyle = Version(3, 6, 0);
 
@@ -25,7 +31,7 @@ void main() {
   test('the header puts the width marker between the banner and the '
       'ignore-comment, ahead of `part of`', () {
     expect(
-      generatedFileHeader,
+      generatedFileHeader(),
       '// GENERATED CODE - DO NOT MODIFY BY HAND\n'
       '// dart format width=80\n'
       '\n'
@@ -80,5 +86,100 @@ void main() {
       formatGeneratedPart(broken, DartFormatter.latestLanguageVersion),
       broken,
     );
+  });
+
+  group('page_width option', () {
+    test('the header carries the configured width', () {
+      expect(
+        generatedFileHeader(120),
+        '// GENERATED CODE - DO NOT MODIFY BY HAND\n'
+        '// dart format width=120\n'
+        '\n'
+        '$generatedIgnoreComment',
+      );
+    });
+
+    test('formats at the configured width', () {
+      final out = formatGeneratedPart(
+        _part120,
+        DartFormatter.latestLanguageVersion,
+        pageWidth: 120,
+      );
+      expect(
+        out,
+        DartFormatter(
+          languageVersion: DartFormatter.latestLanguageVersion,
+          pageWidth: 120,
+        ).format(_part120),
+      );
+      final at80 = formatGeneratedPart(
+        _part,
+        DartFormatter.latestLanguageVersion,
+      );
+      // Same body, so the only differences are the marker and the wrapping.
+      expect(out.replaceFirst('width=120', 'width=80'), isNot(at80));
+    });
+
+    for (final consumerWidth in [80, 100, 120]) {
+      test('a consumer formatting at page_width $consumerWidth leaves '
+          'width-120 output unchanged', () {
+        final out = formatGeneratedPart(
+          _part120,
+          DartFormatter.latestLanguageVersion,
+          pageWidth: 120,
+        );
+        final consumer = DartFormatter(
+          languageVersion: DartFormatter.latestLanguageVersion,
+          pageWidth: consumerWidth,
+        );
+        expect(consumer.format(out), out);
+      });
+    }
+
+    test('a short-style consumer whose page_width matches the option leaves '
+        'the output unchanged', () {
+      final out = formatGeneratedPart(_part120, _shortStyle, pageWidth: 120);
+      final consumer = DartFormatter(
+        languageVersion: _shortStyle,
+        pageWidth: 120,
+      );
+      expect(consumer.format(out), out);
+    });
+
+    test('pageWidthFromConfig defaults to 80', () {
+      expect(pageWidthFromConfig(const {}), 80);
+      expect(pageWidthFromConfig(const {'other': 1}), 80);
+    });
+
+    test('pageWidthFromConfig reads an int or a numeric string', () {
+      expect(pageWidthFromConfig(const {'page_width': 120}), 120);
+      expect(pageWidthFromConfig(const {'page_width': ' 100 '}), 100);
+    });
+
+    for (final bad in <Object?>[0, -1, 1.5, 'wide', '', null, true]) {
+      test('pageWidthFromConfig rejects ${bad is String ? "'$bad'" : bad}', () {
+        expect(
+          () => pageWidthFromConfig({'page_width': bad}),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.toString(),
+              'message',
+              contains('page_width'),
+            ),
+          ),
+        );
+      });
+    }
+
+    test('keyedFormBuilder fails fast on an invalid page_width', () {
+      expect(
+        () => keyedFormBuilder(const BuilderOptions({'page_width': 'wide'})),
+        throwsArgumentError,
+      );
+      expect(
+        keyedFormBuilder(const BuilderOptions({'page_width': 120})),
+        isA<Builder>(),
+      );
+    });
   });
 }

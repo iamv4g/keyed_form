@@ -43,6 +43,19 @@ dart run build_runner build -d
 dart run build_runner watch -d
 ```
 
+Generated files are formatted at 80 columns and start with `// dart format width=80`, so the project's own `dart format` leaves them unchanged whatever its `formatter: page_width` is. To generate at the project's width instead, set the `page_width` builder option in `build.yaml`:
+
+```yaml
+targets:
+  $default:
+    builders:
+      keyed_form_gen:
+        options:
+          page_width: 120
+```
+
+Below Dart 3.7 (short style), `dart format` ignores the width marker and always uses the project's `page_width`. In those projects, set the option to that same value so generated files stay unchanged when formatted.
+
 ## Generated output
 
 | Generated API | Purpose |
