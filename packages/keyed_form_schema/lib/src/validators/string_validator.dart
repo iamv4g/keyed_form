@@ -55,6 +55,9 @@ class KSString extends KSValidator<String?> {
   @override
   final KSError? error;
 
+  @override
+  String get expectedType => 'string';
+
   // Metadata for Code Generator AST inspection — the generator reads these
   // back to reproduce constraints in generated models; runtime validation
   // uses the rule closures, not these fields.

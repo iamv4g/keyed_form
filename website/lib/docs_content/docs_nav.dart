@@ -35,6 +35,7 @@ class DocsEntry {
 /// Sidebar order and Prev/Next all come from this list.
 const docsPages = <DocsEntry>[
   DocsEntry(DocsSection.guides, 'Getting started', 'Guides', 'index', 'book-open'),
+  DocsEntry(DocsSection.guides, 'Getting started', 'Why keyed_form', 'why', 'sparkles'),
   DocsEntry(DocsSection.guides, 'Getting started', 'Installation', 'installation', 'file-code'),
   DocsEntry(DocsSection.guides, 'Getting started', 'Quickstart', 'quickstart', 'file-code'),
   DocsEntry(DocsSection.guides, 'Getting started', 'How it works', 'how-it-works', 'file-code'),
@@ -54,6 +55,7 @@ const docsPages = <DocsEntry>[
   DocsEntry(DocsSection.schema, 'Validation', 'Errors and localization', 'errors', 'file-code'),
   DocsEntry(DocsSection.schema, 'Modeling', 'Discriminated unions', 'unions', 'file-code'),
   DocsEntry(DocsSection.schema, 'Generation', 'Code generation', 'code-generation', 'file-code'),
+  DocsEntry(DocsSection.schema, 'Generation', 'Parsing untrusted input', 'parsing', 'shield-check'),
   DocsEntry(DocsSection.formState, 'Fundamentals', 'Form State', 'index', 'book-open'),
   DocsEntry(DocsSection.formState, 'Fundamentals', 'Controller and lifecycle', 'controller', 'file-code'),
   DocsEntry(DocsSection.formState, 'Fundamentals', 'Field handles', 'field-handles', 'text-cursor-input'),

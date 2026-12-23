@@ -38,6 +38,13 @@ int _mapHash(Map<Object?, Object?>? map) {
 
 const _unset = Object();
 
+Map<String, Object?> _ksMap(Object? value) => value is Map<String, Object?>
+    ? value
+    : Map<String, Object?>.from(value! as Map);
+
+E _ksEnum<E extends Enum>(List<E> values, Object? value) =>
+    value is E ? value : values.byName(value! as String);
+
 abstract interface class ItinerarySchemaCopyWith<T> {
   T call({List<DaySchema>? days});
 }
@@ -68,6 +75,21 @@ class ItinerarySchema {
   /// Converts this [ItinerarySchema] to a Map representation.
   Map<String, Object?> toMap() => {'days': days.map((e) => e.toMap()).toList()};
 
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'days': days.map((e) => e.toJson()).toList(),
+  };
+
+  /// Builds a [ItinerarySchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory ItinerarySchema.fromMap(Map<String, Object?> map) => ItinerarySchema(
+    days: map['days'] == null
+        ? const []
+        : [for (final e in map['days'] as List) DaySchema.fromMap(_ksMap(e))],
+  );
+
   List<Object?> get _validationValues => [days.map((e) => e.toMap()).toList()];
 
   /// Validates this [ItinerarySchema] against its schema. Pass [scope] (a `FieldKey`)
@@ -90,6 +112,16 @@ class ItinerarySchema {
     ItinerarySchema schema, [
     FieldKey? scope,
   ]) => schema.validateAsync(scope);
+
+  /// Validates [input], such as a decoded JSON body, against the schema
+  /// and builds a [ItinerarySchema] when it passes. A wrongly typed field is a
+  /// field error, never a thrown `TypeError`.
+  static KSParseResult<ItinerarySchema> parse(Object? input) =>
+      _itinerarySchema.parse(input, ItinerarySchema.fromMap);
+
+  /// [parse] with async refinements.
+  static Future<KSParseResult<ItinerarySchema>> parseAsync(Object? input) =>
+      _itinerarySchema.parseAsync(input, ItinerarySchema.fromMap);
 
   /// The default `KeyedFormController.scopeOf` for [ItinerarySchema] — a write inside a
   /// list row re-validates just that row, otherwise its top-level field.
@@ -231,6 +263,28 @@ class DaySchema implements KeyedRow {
     'activities': activities.map((e) => e.toMap()).toList(),
   };
 
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'clientId': clientId,
+    'label': label,
+    'activities': activities.map((e) => e.toJson()).toList(),
+  };
+
+  /// Builds a [DaySchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory DaySchema.fromMap(Map<String, Object?> map) => DaySchema(
+    clientId: (map['clientId'] as String?) ?? const Uuid().v4(),
+    label: map['label'] == null ? '' : map['label'] as String,
+    activities: map['activities'] == null
+        ? const []
+        : [
+            for (final e in map['activities'] as List)
+              ActivitySchema.fromMap(_ksMap(e)),
+          ],
+  );
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -290,6 +344,25 @@ sealed class ActivitySchema implements KeyedRow {
     SightseeingActivitySchema x => x.toMap(),
     MealActivitySchema x => x.toMap(),
   };
+
+  /// [toMap] in JSON-safe form: enums are written by `name`.
+  Map<String, Object?> toJson() => switch (this) {
+    SightseeingActivitySchema x => x.toJson(),
+    MealActivitySchema x => x.toJson(),
+  };
+
+  /// Builds the [ActivitySchema] variant that `map['kind']` names. The map must
+  /// already satisfy the schema: use `parse` for untrusted input.
+  factory ActivitySchema.fromMap(Map<String, Object?> map) =>
+      switch (map['kind']?.toString()) {
+        'sightseeing' => SightseeingActivitySchema.fromMap(map),
+        'meal' => MealActivitySchema.fromMap(map),
+        final other => throw ArgumentError.value(
+          other,
+          'kind',
+          'No ActivitySchema variant',
+        ),
+      };
 
   FieldErrors<String> validate([FieldKey? scope]) => switch (this) {
     SightseeingActivitySchema x => x.validate(scope),
@@ -356,6 +429,24 @@ class SightseeingActivitySchema extends ActivitySchema {
     'clientId': clientId,
     'place': place,
   };
+
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': kind,
+    'clientId': clientId,
+    'place': place,
+  };
+
+  /// Builds a [SightseeingActivitySchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory SightseeingActivitySchema.fromMap(Map<String, Object?> map) =>
+      SightseeingActivitySchema(
+        clientId: (map['clientId'] as String?) ?? const Uuid().v4(),
+        place: map['place'] == null ? '' : map['place'] as String,
+      );
 
   List<Object?> get _validationValues => [place];
 
@@ -432,6 +523,26 @@ class MealActivitySchema extends ActivitySchema {
     'clientId': clientId,
     'restaurant': restaurant,
   };
+
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': kind,
+    'clientId': clientId,
+    'restaurant': restaurant,
+  };
+
+  /// Builds a [MealActivitySchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory MealActivitySchema.fromMap(Map<String, Object?> map) =>
+      MealActivitySchema(
+        clientId: (map['clientId'] as String?) ?? const Uuid().v4(),
+        restaurant: map['restaurant'] == null
+            ? ''
+            : map['restaurant'] as String,
+      );
 
   List<Object?> get _validationValues => [restaurant];
 

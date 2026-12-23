@@ -4,7 +4,9 @@ import 'package:keyed_form_core/keyed_form_core.dart';
 
 import '../error.dart';
 import '../issue.dart';
+import '../parse_result.dart';
 import 'list_validator.dart';
+import 'map_input.dart';
 import 'union_validator.dart';
 import 'validator.dart';
 
@@ -104,6 +106,17 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
   @override
   final KSError? error;
 
+  @override
+  String get expectedType => 'object';
+
+  /// Accepts a map whose keys are all strings, such as a decoded JSON object.
+  @override
+  (Map<String, Object?>?,)? coerce(Object? input) {
+    if (input == null) return (null,);
+    final map = asStringKeyedMap(input);
+    return map == null ? null : (map,);
+  }
+
   /// Returns a copy with the given fields replaced.
   KSObject copyWith({
     String? className,
@@ -159,6 +172,41 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
   /// building a `Map` (no per-key hashing, O(1) access). Nested objects /
   /// lists must already be mapped by the caller (as `toMap()` would).
   /// Refinements still receive a map, rebuilt lazily only if one runs.
+  /// Validates [input], an input of unknown type such as a decoded JSON body,
+  /// and builds a typed value from it with [build] when it passes.
+  ///
+  /// An input that is not a string-keyed map fails with an invalid-type error
+  /// at the root key. A field of the wrong type fails at that field's key
+  /// instead of throwing. [build] runs only on input that passed, so it may
+  /// read each field as the type its validator accepts. A generated model's
+  /// `parse` calls this with its `fromMap`.
+  KSParseResult<R> parse<R>(
+    Object? input,
+    R Function(Map<String, Object?> data) build,
+  ) {
+    final data = asStringKeyedMap(input);
+    if (data == null) return KSParseFailure(_rootTypeErrors(input));
+    final errors = validateMap(data);
+    if (errors.isNotEmpty) return KSParseFailure(errors);
+    return KSParseSuccess(build(data));
+  }
+
+  /// The asynchronous form of [parse]: runs async refinements through
+  /// [validateMapAsync].
+  Future<KSParseResult<R>> parseAsync<R>(
+    Object? input,
+    R Function(Map<String, Object?> data) build,
+  ) async {
+    final data = asStringKeyedMap(input);
+    if (data == null) return KSParseFailure(_rootTypeErrors(input));
+    final errors = await validateMapAsync(data);
+    if (errors.isNotEmpty) return KSParseFailure(errors);
+    return KSParseSuccess(build(data));
+  }
+
+  FieldErrors<String> _rootTypeErrors(Object? input) =>
+      FieldErrors({FieldKey.root: invalidTypeMessage(input)});
+
   FieldErrors<String> validateValues(
     List<Object?> orderedValues, {
     FieldKey? prefix,
@@ -219,12 +267,15 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
       final fieldScope = _narrow(scope, fieldKey);
 
       if (validator is KSObject) {
+        final nestedMap = asStringKeyedMap(fieldValue);
+        if (nestedMap == null && fieldValue != null) {
+          if (scope == null || scope.contains(fieldKey)) {
+            errors[fieldKey] = validator.invalidTypeMessage(fieldValue);
+          }
+          continue;
+        }
         final nestedErrors = validator.validateMap(
-          fieldValue is Map<String, Object?>
-              ? fieldValue
-              : (fieldValue is Map
-                    ? Map<String, Object?>.from(fieldValue)
-                    : null),
+          nestedMap,
           prefix: fieldKey,
           scope: fieldScope,
         );
@@ -233,12 +284,15 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
           if (err != null) errors[k] = err;
         }
       } else if (validator is KSDiscriminatedUnion) {
+        final nestedMap = asStringKeyedMap(fieldValue);
+        if (nestedMap == null && fieldValue != null) {
+          if (scope == null || scope.contains(fieldKey)) {
+            errors[fieldKey] = validator.invalidTypeMessage(fieldValue);
+          }
+          continue;
+        }
         final nestedErrors = validator.validateMap(
-          fieldValue is Map<String, Object?>
-              ? fieldValue
-              : (fieldValue is Map
-                    ? Map<String, Object?>.from(fieldValue)
-                    : null),
+          nestedMap,
           prefix: fieldKey,
           scope: fieldScope,
         );
@@ -247,9 +301,7 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
           if (err != null) errors[k] = err;
         }
       } else if (validator is KSList) {
-        final listError = validator.validate(
-          fieldValue is List ? fieldValue : null,
-        );
+        final listError = validator.validateInput(fieldValue);
         if (listError != null && (scope == null || scope.contains(fieldKey))) {
           errors[fieldKey] = listError;
         }
@@ -259,10 +311,8 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
               elemValidator is KSDiscriminatedUnion) {
             for (var j = 0; j < fieldValue.length; j++) {
               final item = fieldValue[j];
-              if (item is! Map) continue;
-              final typedItem = item is Map<String, Object?>
-                  ? item
-                  : Map<String, Object?>.from(item);
+              final typedItem = asStringKeyedMap(item);
+              if (typedItem == null) continue;
               final idVal = typedItem['clientId'] ?? typedItem['id'] ?? j;
               final itemKey = fieldKey + .id(idVal);
               if (!_inScope(scope, itemKey)) continue;
@@ -283,10 +333,21 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
                 if (err != null) errors[k] = err;
               }
             }
+          } else {
+            // Scalar items: each one's own rules, keyed by position.
+            final items = validator.coerce(fieldValue)?.$1;
+            if (items != null) {
+              for (var j = 0; j < items.length; j++) {
+                final itemKey = fieldKey + .id(j);
+                if (scope != null && !scope.contains(itemKey)) continue;
+                final itemError = elemValidator.validate(items[j]);
+                if (itemError != null) errors[itemKey] = itemError;
+              }
+            }
           }
         }
       } else {
-        final error = validator.validate(fieldValue);
+        final error = validator.validateInput(fieldValue);
         if (error != null) {
           errors[fieldKey] = error;
         }
@@ -386,12 +447,15 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
       final fieldScope = _narrow(scope, fieldKey);
 
       if (validator is KSObject) {
+        final nestedMap = asStringKeyedMap(fieldValue);
+        if (nestedMap == null && fieldValue != null) {
+          if (scope == null || scope.contains(fieldKey)) {
+            errors[fieldKey] = validator.invalidTypeMessage(fieldValue);
+          }
+          continue;
+        }
         final nestedErrors = await validator.validateMapAsync(
-          fieldValue is Map<String, Object?>
-              ? fieldValue
-              : (fieldValue is Map
-                    ? Map<String, Object?>.from(fieldValue)
-                    : null),
+          nestedMap,
           prefix: fieldKey,
           scope: fieldScope,
         );
@@ -400,12 +464,15 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
           if (err != null) errors[k] = err;
         }
       } else if (validator is KSDiscriminatedUnion) {
-        final nestedErrors = validator.validateMap(
-          fieldValue is Map<String, Object?>
-              ? fieldValue
-              : (fieldValue is Map
-                    ? Map<String, Object?>.from(fieldValue)
-                    : null),
+        final nestedMap = asStringKeyedMap(fieldValue);
+        if (nestedMap == null && fieldValue != null) {
+          if (scope == null || scope.contains(fieldKey)) {
+            errors[fieldKey] = validator.invalidTypeMessage(fieldValue);
+          }
+          continue;
+        }
+        final nestedErrors = await validator.validateMapAsync(
+          nestedMap,
           prefix: fieldKey,
           scope: fieldScope,
         );
@@ -414,9 +481,7 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
           if (err != null) errors[k] = err;
         }
       } else if (validator is KSList) {
-        final listError = await validator.validateAsync(
-          fieldValue is List ? fieldValue : null,
-        );
+        final listError = await validator.validateInputAsync(fieldValue);
         if (listError != null && (scope == null || scope.contains(fieldKey))) {
           errors[fieldKey] = listError;
         }
@@ -426,10 +491,8 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
               elemValidator is KSDiscriminatedUnion) {
             for (var j = 0; j < fieldValue.length; j++) {
               final item = fieldValue[j];
-              if (item is! Map) continue;
-              final typedItem = item is Map<String, Object?>
-                  ? item
-                  : Map<String, Object?>.from(item);
+              final typedItem = asStringKeyedMap(item);
+              if (typedItem == null) continue;
               final idVal = typedItem['clientId'] ?? typedItem['id'] ?? j;
               final itemKey = fieldKey + .id(idVal);
               if (!_inScope(scope, itemKey)) continue;
@@ -440,20 +503,32 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
                       prefix: itemKey,
                       scope: itemScope,
                     )
-                  : (elemValidator as KSDiscriminatedUnion).validateMap(
-                      typedItem,
-                      prefix: itemKey,
-                      scope: itemScope,
-                    );
+                  : await (elemValidator as KSDiscriminatedUnion)
+                        .validateMapAsync(
+                          typedItem,
+                          prefix: itemKey,
+                          scope: itemScope,
+                        );
               for (final k in itemErrors.keys) {
                 final err = itemErrors.byKey(k);
                 if (err != null) errors[k] = err;
               }
             }
+          } else {
+            // Scalar items: each one's own rules, keyed by position.
+            final items = validator.coerce(fieldValue)?.$1;
+            if (items != null) {
+              for (var j = 0; j < items.length; j++) {
+                final itemKey = fieldKey + .id(j);
+                if (scope != null && !scope.contains(itemKey)) continue;
+                final itemError = await elemValidator.validateAsync(items[j]);
+                if (itemError != null) errors[itemKey] = itemError;
+              }
+            }
           }
         }
       } else {
-        final error = await validator.validateAsync(fieldValue);
+        final error = await validator.validateInputAsync(fieldValue);
         if (error != null) {
           errors[fieldKey] = error;
         }

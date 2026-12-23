@@ -3,7 +3,7 @@ title: Guides
 description: "Start with the task you need: install the packages, build a form, or explore a focused recipe."
 ---
 
-Choose a starting point by task. [Installation](docs/guides/installation) covers dependencies; the [Quickstart](docs/guides/quickstart) connects a generated login model to Flutter; [Dynamic lists](docs/guides/dynamic-lists) and [Multi-step forms](docs/guides/wizard) demonstrate common workflows.
+New here and coming from zod + react-hook-form? Read [Why keyed_form](docs/guides/why) first. Choose a starting point by task. [Installation](docs/guides/installation) covers dependencies; the [Quickstart](docs/guides/quickstart) connects a generated login model to Flutter; [Dynamic lists](docs/guides/dynamic-lists) and [Multi-step forms](docs/guides/wizard) demonstrate common workflows.
 
 ## Choose a track
 

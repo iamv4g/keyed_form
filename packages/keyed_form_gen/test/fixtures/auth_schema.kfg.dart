@@ -38,6 +38,13 @@ int _mapHash(Map<Object?, Object?>? map) {
 
 const _unset = Object();
 
+Map<String, Object?> _ksMap(Object? value) => value is Map<String, Object?>
+    ? value
+    : Map<String, Object?>.from(value! as Map);
+
+E _ksEnum<E extends Enum>(List<E> values, Object? value) =>
+    value is E ? value : values.byName(value! as String);
+
 abstract interface class AuthSchemaCopyWith<T> {
   T call({String? username, String? password, bool? remember});
 }
@@ -88,6 +95,23 @@ class AuthSchema {
     'remember': remember,
   };
 
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'username': username,
+    'password': password,
+    'remember': remember,
+  };
+
+  /// Builds a [AuthSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory AuthSchema.fromMap(Map<String, Object?> map) => AuthSchema(
+    username: map['username'] == null ? '' : map['username'] as String,
+    password: map['password'] == null ? '' : map['password'] as String,
+    remember: map['remember'] == null ? false : map['remember'] as bool,
+  );
+
   List<Object?> get _validationValues => [username, password, remember];
 
   /// Validates this [AuthSchema] against its schema. Pass [scope] (a `FieldKey`)
@@ -110,6 +134,16 @@ class AuthSchema {
     AuthSchema schema, [
     FieldKey? scope,
   ]) => schema.validateAsync(scope);
+
+  /// Validates [input], such as a decoded JSON body, against the schema
+  /// and builds a [AuthSchema] when it passes. A wrongly typed field is a
+  /// field error, never a thrown `TypeError`.
+  static KSParseResult<AuthSchema> parse(Object? input) =>
+      authSchema.parse(input, AuthSchema.fromMap);
+
+  /// [parse] with async refinements.
+  static Future<KSParseResult<AuthSchema>> parseAsync(Object? input) =>
+      authSchema.parseAsync(input, AuthSchema.fromMap);
 
   /// The default `KeyedFormController.scopeOf` for [AuthSchema] — a write inside a
   /// list row re-validates just that row, otherwise its top-level field.

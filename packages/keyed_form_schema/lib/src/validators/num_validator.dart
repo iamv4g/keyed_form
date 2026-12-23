@@ -364,6 +364,21 @@ class KSInt extends _KSNumBase<int, KSInt> {
   KSIssueOrigin get origin => .int;
 
   @override
+  String get expectedType => 'int';
+
+  /// Accepts an `int`, or a `double` with no fractional part (`jsonDecode`
+  /// reads `3.0` as a `double`).
+  @override
+  (int?,)? coerce(Object? input) => switch (input) {
+    null => (null,),
+    int value => (value,),
+    double value when value.isFinite && value == value.truncateToDouble() => (
+      value.toInt(),
+    ),
+    _ => null,
+  };
+
+  @override
   KSInt copyWith({
     List<NumIssueRule<int>>? rules,
     List<NumRefinement<int>>? refinements,
@@ -410,6 +425,17 @@ class KSDouble extends _KSNumBase<double, KSDouble> {
   KSIssueOrigin get origin => .double;
 
   @override
+  String get expectedType => 'double';
+
+  /// Accepts any `num` (`jsonDecode` reads `3` as an `int`).
+  @override
+  (double?,)? coerce(Object? input) => switch (input) {
+    null => (null,),
+    num value => (value.toDouble(),),
+    _ => null,
+  };
+
+  @override
   KSDouble copyWith({
     List<NumIssueRule<double>>? rules,
     List<NumRefinement<double>>? refinements,
@@ -454,6 +480,9 @@ class KSNum extends _KSNumBase<num, KSNum> {
 
   @override
   KSIssueOrigin get origin => .number;
+
+  @override
+  String get expectedType => 'number';
 
   @override
   KSNum copyWith({

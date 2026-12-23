@@ -1,3 +1,10 @@
+## 0.2.1 (unreleased)
+
+- `FieldErrors.toPathMap()` returns the errors keyed by `FieldKey.toPath`,
+  the inverse of `KeyedFormController.setServerErrorPaths`. A Dart server can
+  return it in a 422 response and the client form puts each message back on
+  its field.
+
 ## 0.2.0
 
 - Add pub.dev topics for package discoverability.

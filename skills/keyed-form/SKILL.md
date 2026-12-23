@@ -45,7 +45,7 @@ Name the schema variable with a **leading underscore**. The generator strips it,
 
 Run `dart run build_runner build` (or `watch` while editing). It writes `signup_schema.kfg.dart` next to the schema. Commit it, since it is real source. It defines:
 
-- `class SignupSchema` — fields, `copyWith`, `toMap()`, `==`/`hashCode`, `.create({...})`, `.validate([scope])`, `static .validateData(...)`, `static .scopeOf(...)`.
+- `class SignupSchema` — fields, `copyWith`, `toMap()`, `toJson()`, `.fromMap(...)`, `==`/`hashCode`, `.create({...})`, `.validate([scope])`, `static .validateData(...)`, `static .parse(input)`, `static .scopeOf(...)`.
 - `abstract final class SignupFields` — `static StrictFieldRef<SignupSchema, String> get email` and `.password`.
 
 ```dart

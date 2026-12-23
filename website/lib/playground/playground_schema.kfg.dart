@@ -38,6 +38,13 @@ int _mapHash(Map<Object?, Object?>? map) {
 
 const _unset = Object();
 
+Map<String, Object?> _ksMap(Object? value) => value is Map<String, Object?>
+    ? value
+    : Map<String, Object?>.from(value! as Map);
+
+E _ksEnum<E extends Enum>(List<E> values, Object? value) =>
+    value is E ? value : values.byName(value! as String);
+
 abstract interface class PlaygroundSchemaCopyWith<T> {
   T call({
     String? name,
@@ -113,6 +120,32 @@ class PlaygroundSchema {
     'plan': plan,
   };
 
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'email': email,
+    'age': age,
+    'newsletter': newsletter,
+    'plan': plan.name,
+  };
+
+  /// Builds a [PlaygroundSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory PlaygroundSchema.fromMap(Map<String, Object?> map) =>
+      PlaygroundSchema(
+        name: map['name'] == null ? '' : map['name'] as String,
+        email: map['email'] == null ? '' : map['email'] as String,
+        age: map['age'] == null ? null : (map['age'] as num).toInt(),
+        newsletter: map['newsletter'] == null
+            ? false
+            : map['newsletter'] as bool,
+        plan: map['plan'] == null
+            ? PlanTier.free
+            : _ksEnum(PlanTier.values, map['plan']),
+      );
+
   List<Object?> get _validationValues => [name, email, age, newsletter, plan];
 
   /// Validates this [PlaygroundSchema] against its schema. Pass [scope] (a `FieldKey`)
@@ -135,6 +168,16 @@ class PlaygroundSchema {
     PlaygroundSchema schema, [
     FieldKey? scope,
   ]) => schema.validateAsync(scope);
+
+  /// Validates [input], such as a decoded JSON body, against the schema
+  /// and builds a [PlaygroundSchema] when it passes. A wrongly typed field is a
+  /// field error, never a thrown `TypeError`.
+  static KSParseResult<PlaygroundSchema> parse(Object? input) =>
+      _playgroundSchema.parse(input, PlaygroundSchema.fromMap);
+
+  /// [parse] with async refinements.
+  static Future<KSParseResult<PlaygroundSchema>> parseAsync(Object? input) =>
+      _playgroundSchema.parseAsync(input, PlaygroundSchema.fromMap);
 
   /// The default `KeyedFormController.scopeOf` for [PlaygroundSchema] — a write inside a
   /// list row re-validates just that row, otherwise its top-level field.

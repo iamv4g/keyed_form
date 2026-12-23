@@ -2,6 +2,7 @@ import '../models/schema_model.dart';
 import '../naming.dart';
 import 'optics_wrapper_generator.dart';
 import 'value_semantics_writer.dart';
+import 'wire_format_writer.dart';
 
 class DataClassGenerator {
   const DataClassGenerator();
@@ -135,6 +136,9 @@ class DataClassGenerator {
     }
     buffer.writeln('  };');
     buffer.writeln();
+
+    writeUnionToJson(buffer, parsedClass);
+    writeUnionFromMap(buffer, parsedClass);
 
     // validate
     buffer.writeln(
@@ -348,6 +352,9 @@ class DataClassGenerator {
     buffer.writeln('  };');
     buffer.writeln();
 
+    writeToJson(buffer, name, parsedClass, discriminator: disc);
+    writeFromMap(buffer, name, parsedClass);
+
     // Validation methods
     if (schemaName.isNotEmpty) {
       _writeValidationValues(buffer, parsedClass);
@@ -514,6 +521,9 @@ class DataClassGenerator {
     buffer.writeln('  };');
     buffer.writeln();
 
+    writeToJson(buffer, name, parsedClass);
+    writeFromMap(buffer, name, parsedClass);
+
     // 5. Validation methods (for classes with a schema)
     if (schemaName.isNotEmpty) {
       _writeValidationValues(buffer, parsedClass);
@@ -550,6 +560,7 @@ class DataClassGenerator {
         '[FieldKey? scope]) => schema.validateAsync(scope);',
       );
       buffer.writeln();
+      writeParse(buffer, name, schemaCall);
       buffer.writeln(
         '  /// The default `KeyedFormController.scopeOf` for [$name] — a write '
         'inside a\n'

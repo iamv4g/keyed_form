@@ -264,7 +264,7 @@ void main() {
 
   test('search index contains reorganized pages and track labels', () {
     final entries = readDocsSearchIndex();
-    expect(entries.where((e) => e['section']!.isEmpty).length, 38);
+    expect(entries.where((e) => e['section']!.isEmpty).length, 40);
     expect(entries.any((entry) => entry['docSectionTitle'] == 'Docs'), isFalse);
     expect(entries.any((entry) => entry['url']!.endsWith('/docs/validation')), isFalse);
 
@@ -284,7 +284,7 @@ void main() {
         .where((path) => path.endsWith('.md'))
         .toSet();
     final paths = docsPages.map((page) => page.contentPath).toList();
-    expect(paths, hasLength(38));
+    expect(paths, hasLength(40));
     expect(paths.toSet(), hasLength(paths.length));
     expect(paths.toSet(), files);
     expect(docsSections.map((section) => section.label), [
@@ -334,7 +334,7 @@ void main() {
       final schemaRoot = File('build/jaspr/docs/schema/index.html').readAsStringSync();
       expect(schemaRoot, isNot(contains('rel="prev"')));
       expect(schemaRoot, contains('href="${_siteRoute('/docs/schema/builders')}"'));
-      final schemaLast = File('build/jaspr/docs/schema/code-generation/index.html').readAsStringSync();
+      final schemaLast = File('build/jaspr/docs/schema/parsing/index.html').readAsStringSync();
       expect(schemaLast, isNot(contains('rel="next"')));
       final flutterLast = File('build/jaspr/docs/flutter/api-reference/index.html').readAsStringSync();
       expect(flutterLast, isNot(contains('rel="next"')));

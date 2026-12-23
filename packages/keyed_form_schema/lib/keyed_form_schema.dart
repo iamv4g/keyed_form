@@ -12,6 +12,7 @@ export 'package:uuid/uuid.dart';
 export 'src/error.dart';
 export 'src/issue.dart';
 export 'src/ks.dart';
+export 'src/parse_result.dart';
 export 'src/validators/bool_validator.dart';
 export 'src/validators/enum_validator.dart';
 export 'src/validators/list_validator.dart';
