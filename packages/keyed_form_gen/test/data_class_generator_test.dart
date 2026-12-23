@@ -267,8 +267,10 @@ void main() {
 
         final code = generator.generate(rootClass);
 
-        // toMap: a nested-object field maps through its own toMap().
-        expect(code, contains("'info': info?.toMap(),"));
+        // toMap: a nested-object field maps through its own toMap(), with
+        // `?.` only for the nullable one.
+        expect(code, contains("'info': info.toMap(),"));
+        expect(code, contains("'altInfo': altInfo?.toMap(),"));
 
         // Fields: a non-nullable nested field is a plain lens; a nullable one
         // refines through .whenPresent(). The wrapper name derives from the

@@ -31,4 +31,14 @@ final signupSchema = ks.object({
       'visit': ks.object({'place': ks.string().min(1)}),
     }, className: 'ActivitySchema'),
   ),
+  // A union as a plain nested field (not a list row): no clientId, and a
+  // variant ('cash') with no fields of its own.
+  'payment': ks.discriminatedUnion('method', {
+    'card': ks.object({'last4': ks.string().min(4)}),
+    'cash': ks.object({}),
+  }, className: 'PaymentSchema'),
+  'refund': ks.discriminatedUnion('via', {
+    'bank': ks.object({'iban': ks.string().min(5)}),
+    'voucher': ks.object({'code': ks.string().min(3)}),
+  }, className: 'RefundSchema').nullable(),
 });

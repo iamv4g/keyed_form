@@ -20,6 +20,8 @@ SignupSchema _signup() => SignupSchema.create(
     MealActivitySchema.create(restaurant: 'Ippudo'),
     VisitActivitySchema.create(place: 'Kinkaku-ji'),
   ],
+  payment: const CardPaymentSchema(last4: '4242'),
+  refund: const VoucherRefundSchema(code: 'SPRING'),
 );
 
 /// What a client sends and a server receives: `toJson`, encoded and decoded.
@@ -83,10 +85,13 @@ void main() {
           {'city': 'Nara'},
         ],
         'activities': <Object?>[],
+        'payment': {'method': 'cash'},
       }).valueOrNull!;
       expect(parsed.plan, Plan.free);
       expect(parsed.rating, 0.0);
       expect(parsed.backupPlan, isNull);
+      expect(parsed.payment, isA<CashPaymentSchema>());
+      expect(parsed.refund, isNull);
       expect(Uuid.isValidUUID(fromString: parsed.stops.single.clientId), true);
     });
 
@@ -147,6 +152,62 @@ void main() {
       final original = _signup();
       final result = await SignupSchema.parseAsync(_wire(original));
       expect(result.valueOrNull, original);
+    });
+  });
+
+  group('a union as a nested field', () {
+    test('defaults to its first variant', () {
+      expect(SignupSchema.create().payment, const CardPaymentSchema());
+      expect(SignupSchema.create().refund, isNull);
+    });
+
+    test('round-trips each variant through JSON', () {
+      final cash = _signup().copyWith(
+        payment: const CashPaymentSchema(),
+        refund: const BankRefundSchema(iban: 'DE0012345'),
+      );
+      expect(cash.toJson()['payment'], {'method': 'cash'});
+      final parsed = SignupSchema.parse(_wire(cash)).valueOrNull!;
+      expect(parsed.payment, const CashPaymentSchema());
+      expect(parsed.refund, const BankRefundSchema(iban: 'DE0012345'));
+    });
+
+    test('reports a variant field error under the field key', () {
+      final body = _wire(_signup())! as Map<String, Object?>;
+      final result = SignupSchema.parse({
+        ...body,
+        'payment': {'method': 'card', 'last4': '42'},
+      });
+      expect(result.errors.toPathMap(), {
+        'payment.last4': 'Must be at least 4 characters',
+      });
+      expect(result.errors(SignupFields.payment.asCard.last4), isNotNull);
+    });
+
+    test('rejects an unknown variant at the discriminator', () {
+      final body = _wire(_signup())! as Map<String, Object?>;
+      final result = SignupSchema.parse({
+        ...body,
+        'payment': {'method': 'crypto'},
+      });
+      expect(result.errors.keys.single, FieldKey.parse('payment.method'));
+    });
+
+    test('narrows field references to one variant', () {
+      final card = SignupFields.payment.asCard.last4;
+      final signup = _signup();
+      expect(card.getOrNull(signup), '4242');
+      expect(
+        card.set(signup, '1111').payment,
+        const CardPaymentSchema(last4: '1111'),
+      );
+      final cash = signup.copyWith(payment: const CashPaymentSchema());
+      expect(card.getOrNull(cash), isNull);
+    });
+
+    test('the root validate() checks the active variant', () {
+      final signup = _signup().copyWith(payment: const CardPaymentSchema());
+      expect(signup.validate()(SignupFields.payment.asCard.last4), 'Required');
     });
   });
 }

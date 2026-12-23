@@ -4,6 +4,10 @@ import 'optics_wrapper_generator.dart';
 import 'value_semantics_writer.dart';
 import 'wire_format_writer.dart';
 
+/// `?.` for a nullable field, `.` otherwise (a `?.` on a non-nullable
+/// receiver is an analyzer warning in the generated file).
+String _access(ParsedField f) => f.dartType.endsWith('?') ? '?.' : '.';
+
 class DataClassGenerator {
   const DataClassGenerator();
 
@@ -20,7 +24,7 @@ class DataClassGenerator {
       if (f.isList && f.nestedClass != null) {
         buffer.writeln('    ${f.name}.map((e) => e.toMap()).toList(),');
       } else if (f.isNestedObject && f.nestedClass != null) {
-        buffer.writeln('    ${f.name}?.toMap(),');
+        buffer.writeln('    ${f.name}${_access(f)}toMap(),');
       } else {
         buffer.writeln('    ${f.name},');
       }
@@ -34,26 +38,38 @@ class DataClassGenerator {
     List<ParsedClass> allClasses = const [],
     String suffix = 'Schema',
   }) {
+    final String code;
     if (parsedClass.isUnion) {
-      return _generateUnionBaseClass(
+      code = _generateUnionBaseClass(
+        parsedClass,
+        allClasses: allClasses,
+        suffix: suffix,
+      );
+    } else if (parsedClass.unionBaseClass != null) {
+      code = _generateUnionVariantClass(
+        parsedClass,
+        allClasses: allClasses,
+        suffix: suffix,
+      );
+    } else {
+      code = _generateNormalClass(
         parsedClass,
         allClasses: allClasses,
         suffix: suffix,
       );
     }
-    if (parsedClass.unionBaseClass != null) {
-      return _generateUnionVariantClass(
-        parsedClass,
-        allClasses: allClasses,
-        suffix: suffix,
-      );
-    }
-    return _generateNormalClass(
-      parsedClass,
-      allClasses: allClasses,
-      suffix: suffix,
-    );
+    return _dropEmptyNamedParameters(code);
   }
+
+  /// A class with no fields (a union base whose variants share none, or an
+  /// empty variant, outside a list so without `clientId`) would get
+  /// `({\n})`, an empty named-parameter list, which is a syntax error, in
+  /// its constructor, `create` and `copyWith`. Generated code never passes an
+  /// empty map literal positionally, so this only ever matches those.
+  static final _emptyNamedParameters = RegExp(r'\(\{\s*\}\)');
+
+  static String _dropEmptyNamedParameters(String code) =>
+      code.replaceAll(_emptyNamedParameters, '()');
 
   String _generateUnionBaseClass(
     ParsedClass parsedClass, {
@@ -344,7 +360,7 @@ class DataClassGenerator {
           "    '${f.name}': ${f.name}.map((e) => e.toMap()).toList(),",
         );
       } else if (f.isNestedObject && f.nestedClass != null) {
-        buffer.writeln("    '${f.name}': ${f.name}?.toMap(),");
+        buffer.writeln("    '${f.name}': ${f.name}${_access(f)}toMap(),");
       } else {
         buffer.writeln("    '${f.name}': ${f.name},");
       }
@@ -513,7 +529,7 @@ class DataClassGenerator {
           "    '${f.name}': ${f.name}.map((e) => e.toMap()).toList(),",
         );
       } else if (f.isNestedObject && f.nestedClass != null) {
-        buffer.writeln("    '${f.name}': ${f.name}?.toMap(),");
+        buffer.writeln("    '${f.name}': ${f.name}${_access(f)}toMap(),");
       } else {
         buffer.writeln("    '${f.name}': ${f.name},");
       }

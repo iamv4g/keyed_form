@@ -1,4 +1,4 @@
-## 0.2.4 (unreleased)
+## 0.2.5 (unreleased)
 
 - Generated models can now be read from untrusted input, such as a request
   body on a Dart server. Each class gets `fromMap` and `toJson`, and each
@@ -26,6 +26,19 @@
   `validate()` / `parse` only when a top-level `addressSchema` variable or
   function exists to call; otherwise it validates through the root, like a
   list row.
+
+- Fix: a discriminated union used as a plain nested field, not a list row
+  (`'payment': ks.discriminatedUnion(...)`), generated code that did not
+  compile: its variants were treated as rows, and a class with no fields
+  got an empty `({})` parameter list. Such a union now has no `clientId`, a
+  non-nullable one defaults to its first variant (`.nullable()` to start
+  empty), and its field references narrow with `asCard`-style getters like a
+  union row.
+
+- Generated `toMap()` no longer writes `?.` on a non-nullable nested object
+  (an analyzer warning in the generated file).
+
+## 0.2.4
 
 - New `page_width` builder option: generated `.kfg.dart` files are formatted
   at that width and carry `// dart format width=<page_width>` instead of the

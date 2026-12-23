@@ -11,7 +11,7 @@
   `expectedType` names the type in the message.
 - `KSObject.parse` / `parseAsync` validate an input and build a typed value
   from it, returning a `KSParseResult` (`KSParseSuccess` or
-  `KSParseFailure`). `keyed_form_gen` 0.2.4 generates a `parse` on each model
+  `KSParseFailure`). `keyed_form_gen` 0.2.5 generates a `parse` on each model
   that calls it.
 - Fix: the items of a list of scalars were never checked against their own
   rules. `ks.list(ks.string().min(3))` accepted `['ab']`. Each item is now
