@@ -77,7 +77,7 @@ dependencies:
 
 dev_dependencies:
   build_runner: ^2.15.0
-  keyed_form_gen: ^0.2.4
+  keyed_form_gen: ^0.2.5
 ```
 
 The Flutter app adds `keyed_form_flutter` on top. The server, whether `shelf`, `dart_frog` or a Jaspr server, needs nothing else.
