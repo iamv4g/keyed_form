@@ -40,6 +40,20 @@ import 'naming.dart';
 /// Priority:
 /// 1. Resolved static type via Dart Analyzer if available (`KSValidator<T>`).
 /// 2. AST-based recursive extraction for unresolved AST execution (e.g. unit tests).
+/// Whether [expr] builds a `KSEnum` validator: a `ks.enums(...)` call,
+/// possibly followed by chained rules.
+bool isEnumValidator(Expression expr) {
+  final staticType = expr.staticType;
+  if (staticType is InterfaceType) {
+    if (staticType.element.name == 'KSEnum') return true;
+    if (staticType.allSupertypes.any((t) => t.element.name == 'KSEnum')) {
+      return true;
+    }
+  }
+  final base = unrollExpression(expr).base;
+  return base is MethodInvocation && base.methodName.name == 'enums';
+}
+
 String? resolveDartType(Expression expr) {
   // 1. Check resolved analyzer type if available
   final staticType = expr.staticType;

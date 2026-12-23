@@ -49,6 +49,23 @@ class KSEnum<E extends Enum> extends KSValidator<E?> {
   @override
   final KSError? error;
 
+  @override
+  String get expectedType => 'one of ${values.map((v) => v.name).join(', ')}';
+
+  /// Accepts a constant of [values], or its `name` (the wire form of an enum
+  /// in JSON).
+  @override
+  (E?,)? coerce(Object? input) {
+    if (input == null) return (null,);
+    if (input is E) return (input,);
+    if (input is String) {
+      for (final value in values) {
+        if (value.name == input) return (value,);
+      }
+    }
+    return null;
+  }
+
   /// Returns a copy with the given fields replaced.
   KSEnum<E> copyWith({
     List<E>? values,

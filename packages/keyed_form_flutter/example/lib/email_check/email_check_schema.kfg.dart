@@ -38,6 +38,13 @@ int _mapHash(Map<Object?, Object?>? map) {
 
 const _unset = Object();
 
+Map<String, Object?> _ksMap(Object? value) => value is Map<String, Object?>
+    ? value
+    : Map<String, Object?>.from(value! as Map);
+
+E _ksEnum<E extends Enum>(List<E> values, Object? value) =>
+    value is E ? value : values.byName(value! as String);
+
 abstract interface class EmailCheckSchemaCopyWith<T> {
   T call({String? email});
 }
@@ -68,6 +75,18 @@ class EmailCheckSchema {
   /// Converts this [EmailCheckSchema] to a Map representation.
   Map<String, Object?> toMap() => {'email': email};
 
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {'email': email};
+
+  /// Builds a [EmailCheckSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory EmailCheckSchema.fromMap(Map<String, Object?> map) =>
+      EmailCheckSchema(
+        email: map['email'] == null ? '' : map['email'] as String,
+      );
+
   List<Object?> get _validationValues => [email];
 
   /// Validates this [EmailCheckSchema] against its schema. Pass [scope] (a `FieldKey`)
@@ -90,6 +109,16 @@ class EmailCheckSchema {
     EmailCheckSchema schema, [
     FieldKey? scope,
   ]) => schema.validateAsync(scope);
+
+  /// Validates [input], such as a decoded JSON body, against the schema
+  /// and builds a [EmailCheckSchema] when it passes. A wrongly typed field is a
+  /// field error, never a thrown `TypeError`.
+  static KSParseResult<EmailCheckSchema> parse(Object? input) =>
+      _emailCheckSchema.parse(input, EmailCheckSchema.fromMap);
+
+  /// [parse] with async refinements.
+  static Future<KSParseResult<EmailCheckSchema>> parseAsync(Object? input) =>
+      _emailCheckSchema.parseAsync(input, EmailCheckSchema.fromMap);
 
   /// The default `KeyedFormController.scopeOf` for [EmailCheckSchema] — a write inside a
   /// list row re-validates just that row, otherwise its top-level field.

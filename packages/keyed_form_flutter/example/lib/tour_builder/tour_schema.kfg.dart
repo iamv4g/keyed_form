@@ -38,6 +38,13 @@ int _mapHash(Map<Object?, Object?>? map) {
 
 const _unset = Object();
 
+Map<String, Object?> _ksMap(Object? value) => value is Map<String, Object?>
+    ? value
+    : Map<String, Object?>.from(value! as Map);
+
+E _ksEnum<E extends Enum>(List<E> values, Object? value) =>
+    value is E ? value : values.byName(value! as String);
+
 abstract interface class TourSchemaCopyWith<T> {
   T call({
     String? title,
@@ -119,6 +126,33 @@ class TourSchema {
     'notes': notes,
   };
 
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'title': title,
+    'category': category.name,
+    'maxGuests': maxGuests,
+    'isPublic': isPublic,
+    'stops': stops.map((e) => e.toJson()).toList(),
+    'notes': notes,
+  };
+
+  /// Builds a [TourSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory TourSchema.fromMap(Map<String, Object?> map) => TourSchema(
+    title: map['title'] == null ? '' : map['title'] as String,
+    category: map['category'] == null
+        ? TourCategory.culture
+        : _ksEnum(TourCategory.values, map['category']),
+    maxGuests: map['maxGuests'] == null ? 8 : (map['maxGuests'] as num).toInt(),
+    isPublic: map['isPublic'] == null ? false : map['isPublic'] as bool,
+    stops: map['stops'] == null
+        ? const []
+        : [for (final e in map['stops'] as List) StopSchema.fromMap(_ksMap(e))],
+    notes: map['notes'] == null ? '' : map['notes'] as String,
+  );
+
   List<Object?> get _validationValues => [
     title,
     category,
@@ -148,6 +182,16 @@ class TourSchema {
     TourSchema schema, [
     FieldKey? scope,
   ]) => schema.validateAsync(scope);
+
+  /// Validates [input], such as a decoded JSON body, against the schema
+  /// and builds a [TourSchema] when it passes. A wrongly typed field is a
+  /// field error, never a thrown `TypeError`.
+  static KSParseResult<TourSchema> parse(Object? input) =>
+      _tourSchema.parse(input, TourSchema.fromMap);
+
+  /// [parse] with async refinements.
+  static Future<KSParseResult<TourSchema>> parseAsync(Object? input) =>
+      _tourSchema.parseAsync(input, TourSchema.fromMap);
 
   /// The default `KeyedFormController.scopeOf` for [TourSchema] — a write inside a
   /// list row re-validates just that row, otherwise its top-level field.
@@ -276,6 +320,23 @@ class StopSchema implements KeyedRow {
     'city': city,
     'nights': nights,
   };
+
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'clientId': clientId,
+    'city': city,
+    'nights': nights,
+  };
+
+  /// Builds a [StopSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory StopSchema.fromMap(Map<String, Object?> map) => StopSchema(
+    clientId: (map['clientId'] as String?) ?? const Uuid().v4(),
+    city: map['city'] == null ? '' : map['city'] as String,
+    nights: map['nights'] == null ? 2 : (map['nights'] as num).toInt(),
+  );
 
   @override
   bool operator ==(Object other) {

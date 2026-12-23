@@ -2,6 +2,7 @@ import 'package:keyed_form_core/keyed_form_core.dart';
 
 import '../error.dart';
 import '../issue.dart';
+import 'map_input.dart';
 import 'object_validator.dart';
 import 'validator.dart';
 
@@ -33,6 +34,17 @@ class KSDiscriminatedUnion<T> extends KSValidator<Map<String, Object?>?> {
 
   @override
   final KSError? error;
+
+  @override
+  String get expectedType => 'object';
+
+  /// Accepts a map whose keys are all strings, such as a decoded JSON object.
+  @override
+  (Map<String, Object?>?,)? coerce(Object? input) {
+    if (input == null) return (null,);
+    final map = asStringKeyedMap(input);
+    return map == null ? null : (map,);
+  }
 
   /// Returns a copy with the given fields replaced.
   KSDiscriminatedUnion<T> copyWith({

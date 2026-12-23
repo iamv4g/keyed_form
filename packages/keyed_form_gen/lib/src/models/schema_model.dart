@@ -11,6 +11,8 @@ class ParsedField {
     this.nestedClass,
     this.listItemType,
     this.rules = const [],
+    this.isEnum = false,
+    this.listItemIsEnum = false,
   });
 
   final String name;
@@ -23,6 +25,13 @@ class ParsedField {
   final ParsedClass? nestedClass;
   final String? listItemType;
   final List<String> rules;
+
+  /// Whether this is a `ks.enums` field of a named enum type: `fromMap` reads
+  /// it by name and `toJson` writes its `name`.
+  final bool isEnum;
+
+  /// Whether this list's items are a named enum type (see [isEnum]).
+  final bool listItemIsEnum;
 
   String get nonNullDartType => dartType.endsWith('?')
       ? dartType.substring(0, dartType.length - 1)

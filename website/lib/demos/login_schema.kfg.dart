@@ -38,6 +38,13 @@ int _mapHash(Map<Object?, Object?>? map) {
 
 const _unset = Object();
 
+Map<String, Object?> _ksMap(Object? value) => value is Map<String, Object?>
+    ? value
+    : Map<String, Object?>.from(value! as Map);
+
+E _ksEnum<E extends Enum>(List<E> values, Object? value) =>
+    value is E ? value : values.byName(value! as String);
+
 abstract interface class LoginSchemaCopyWith<T> {
   T call({String? email, String? password});
 }
@@ -70,6 +77,18 @@ class LoginSchema {
   /// Converts this [LoginSchema] to a Map representation.
   Map<String, Object?> toMap() => {'email': email, 'password': password};
 
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {'email': email, 'password': password};
+
+  /// Builds a [LoginSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory LoginSchema.fromMap(Map<String, Object?> map) => LoginSchema(
+    email: map['email'] == null ? '' : map['email'] as String,
+    password: map['password'] == null ? '' : map['password'] as String,
+  );
+
   List<Object?> get _validationValues => [email, password];
 
   /// Validates this [LoginSchema] against its schema. Pass [scope] (a `FieldKey`)
@@ -92,6 +111,16 @@ class LoginSchema {
     LoginSchema schema, [
     FieldKey? scope,
   ]) => schema.validateAsync(scope);
+
+  /// Validates [input], such as a decoded JSON body, against the schema
+  /// and builds a [LoginSchema] when it passes. A wrongly typed field is a
+  /// field error, never a thrown `TypeError`.
+  static KSParseResult<LoginSchema> parse(Object? input) =>
+      _loginSchema.parse(input, LoginSchema.fromMap);
+
+  /// [parse] with async refinements.
+  static Future<KSParseResult<LoginSchema>> parseAsync(Object? input) =>
+      _loginSchema.parseAsync(input, LoginSchema.fromMap);
 
   /// The default `KeyedFormController.scopeOf` for [LoginSchema] — a write inside a
   /// list row re-validates just that row, otherwise its top-level field.

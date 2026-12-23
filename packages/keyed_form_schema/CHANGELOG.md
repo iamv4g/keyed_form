@@ -1,3 +1,20 @@
+## 0.2.1 (unreleased)
+
+- Untrusted input no longer throws. `validateMap` / `validateMapAsync` on a
+  decoded JSON body report a wrongly typed field as an invalid-type error at
+  that field's key (`Expected string`, `Expected object`, …) instead of
+  throwing a `TypeError`. Before, `{'email': 42}` against `ks.string()` threw.
+- `KSValidator.validateInput` / `validateInputAsync` validate a value of
+  unknown type, and `coerce` reads the wire forms JSON produces: an enum by
+  its `name`, a `double` from an `int`, an `int` from an integral `double`,
+  and `List<dynamic>` / `Map<String, dynamic>` element by element.
+  `expectedType` names the type in the message.
+- `KSObject.parse` / `parseAsync` validate an input and build a typed value
+  from it, returning a `KSParseResult` (`KSParseSuccess` or
+  `KSParseFailure`). `keyed_form_gen` 0.2.4 generates a `parse` on each model
+  that calls it.
+- Depend on `keyed_form_core ^0.2.1`.
+
 ## 0.2.0
 
 - Add pub.dev topics for package discoverability.

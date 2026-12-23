@@ -21,7 +21,7 @@ try {
 
 `setServerErrors(Map<FieldKey, String>)` merges messages into the current error map, force-reveals those keys, sets `submitted`, and notifies listeners. Existing errors not replaced by the response remain. A transport exception should be shown as a request-level problem, not attached to a field unless the server supplied a field validation verdict.
 
-`setServerErrorPaths(Map<String, String>)` parses the wire representation of `FieldKey.toPath`. Invalid path syntax throws `FormatException`; catch or reject malformed backend data at the API boundary rather than assuming every string is usable.
+`setServerErrorPaths(Map<String, String>)` parses the wire representation of `FieldKey.toPath`. A Dart server that validates with the same schema produces exactly this map with `FieldErrors.toPathMap()`; see [Parsing untrusted input](docs/schema/parsing). Invalid path syntax throws `FormatException`; catch or reject malformed backend data at the API boundary rather than assuming every string is usable.
 
 ## Dynamic list row paths
 

@@ -38,6 +38,13 @@ int _mapHash(Map<Object?, Object?>? map) {
 
 const _unset = Object();
 
+Map<String, Object?> _ksMap(Object? value) => value is Map<String, Object?>
+    ? value
+    : Map<String, Object?>.from(value! as Map);
+
+E _ksEnum<E extends Enum>(List<E> values, Object? value) =>
+    value is E ? value : values.byName(value! as String);
+
 abstract interface class PackingSchemaCopyWith<T> {
   T call({List<PackingItemSchema>? items});
 }
@@ -70,6 +77,24 @@ class PackingSchema {
     'items': items.map((e) => e.toMap()).toList(),
   };
 
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'items': items.map((e) => e.toJson()).toList(),
+  };
+
+  /// Builds a [PackingSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory PackingSchema.fromMap(Map<String, Object?> map) => PackingSchema(
+    items: map['items'] == null
+        ? const []
+        : [
+            for (final e in map['items'] as List)
+              PackingItemSchema.fromMap(_ksMap(e)),
+          ],
+  );
+
   List<Object?> get _validationValues => [items.map((e) => e.toMap()).toList()];
 
   /// Validates this [PackingSchema] against its schema. Pass [scope] (a `FieldKey`)
@@ -92,6 +117,16 @@ class PackingSchema {
     PackingSchema schema, [
     FieldKey? scope,
   ]) => schema.validateAsync(scope);
+
+  /// Validates [input], such as a decoded JSON body, against the schema
+  /// and builds a [PackingSchema] when it passes. A wrongly typed field is a
+  /// field error, never a thrown `TypeError`.
+  static KSParseResult<PackingSchema> parse(Object? input) =>
+      _packingSchema.parse(input, PackingSchema.fromMap);
+
+  /// [parse] with async refinements.
+  static Future<KSParseResult<PackingSchema>> parseAsync(Object? input) =>
+      _packingSchema.parseAsync(input, PackingSchema.fromMap);
 
   /// The default `KeyedFormController.scopeOf` for [PackingSchema] — a write inside a
   /// list row re-validates just that row, otherwise its top-level field.
@@ -186,6 +221,24 @@ class PackingItemSchema implements KeyedRow {
     'label': label,
     'packed': packed,
   };
+
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'clientId': clientId,
+    'label': label,
+    'packed': packed,
+  };
+
+  /// Builds a [PackingItemSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory PackingItemSchema.fromMap(Map<String, Object?> map) =>
+      PackingItemSchema(
+        clientId: (map['clientId'] as String?) ?? const Uuid().v4(),
+        label: map['label'] == null ? '' : map['label'] as String,
+        packed: map['packed'] == null ? false : map['packed'] as bool,
+      );
 
   @override
   bool operator ==(Object other) {

@@ -47,6 +47,9 @@ class KSBool extends KSValidator<bool?> {
   @override
   final KSError? error;
 
+  @override
+  String get expectedType => 'boolean';
+
   /// Whether a [trueOnly] rule has been added (metadata for the generator).
   final bool isTrueOnly;
 

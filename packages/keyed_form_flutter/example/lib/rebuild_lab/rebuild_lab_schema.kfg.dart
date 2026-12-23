@@ -38,6 +38,13 @@ int _mapHash(Map<Object?, Object?>? map) {
 
 const _unset = Object();
 
+Map<String, Object?> _ksMap(Object? value) => value is Map<String, Object?>
+    ? value
+    : Map<String, Object?>.from(value! as Map);
+
+E _ksEnum<E extends Enum>(List<E> values, Object? value) =>
+    value is E ? value : values.byName(value! as String);
+
 abstract interface class RebuildLabSchemaCopyWith<T> {
   T call({
     String? field0,
@@ -265,6 +272,66 @@ class RebuildLabSchema {
     'field23': field23,
   };
 
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'field0': field0,
+    'field1': field1,
+    'field2': field2,
+    'field3': field3,
+    'field4': field4,
+    'field5': field5,
+    'field6': field6,
+    'field7': field7,
+    'field8': field8,
+    'field9': field9,
+    'field10': field10,
+    'field11': field11,
+    'field12': field12,
+    'field13': field13,
+    'field14': field14,
+    'field15': field15,
+    'field16': field16,
+    'field17': field17,
+    'field18': field18,
+    'field19': field19,
+    'field20': field20,
+    'field21': field21,
+    'field22': field22,
+    'field23': field23,
+  };
+
+  /// Builds a [RebuildLabSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory RebuildLabSchema.fromMap(Map<String, Object?> map) =>
+      RebuildLabSchema(
+        field0: map['field0'] == null ? '' : map['field0'] as String,
+        field1: map['field1'] == null ? '' : map['field1'] as String,
+        field2: map['field2'] == null ? '' : map['field2'] as String,
+        field3: map['field3'] == null ? '' : map['field3'] as String,
+        field4: map['field4'] == null ? '' : map['field4'] as String,
+        field5: map['field5'] == null ? '' : map['field5'] as String,
+        field6: map['field6'] == null ? '' : map['field6'] as String,
+        field7: map['field7'] == null ? '' : map['field7'] as String,
+        field8: map['field8'] == null ? '' : map['field8'] as String,
+        field9: map['field9'] == null ? '' : map['field9'] as String,
+        field10: map['field10'] == null ? '' : map['field10'] as String,
+        field11: map['field11'] == null ? '' : map['field11'] as String,
+        field12: map['field12'] == null ? '' : map['field12'] as String,
+        field13: map['field13'] == null ? '' : map['field13'] as String,
+        field14: map['field14'] == null ? '' : map['field14'] as String,
+        field15: map['field15'] == null ? '' : map['field15'] as String,
+        field16: map['field16'] == null ? '' : map['field16'] as String,
+        field17: map['field17'] == null ? '' : map['field17'] as String,
+        field18: map['field18'] == null ? '' : map['field18'] as String,
+        field19: map['field19'] == null ? '' : map['field19'] as String,
+        field20: map['field20'] == null ? '' : map['field20'] as String,
+        field21: map['field21'] == null ? '' : map['field21'] as String,
+        field22: map['field22'] == null ? '' : map['field22'] as String,
+        field23: map['field23'] == null ? '' : map['field23'] as String,
+      );
+
   List<Object?> get _validationValues => [
     field0,
     field1,
@@ -312,6 +379,16 @@ class RebuildLabSchema {
     RebuildLabSchema schema, [
     FieldKey? scope,
   ]) => schema.validateAsync(scope);
+
+  /// Validates [input], such as a decoded JSON body, against the schema
+  /// and builds a [RebuildLabSchema] when it passes. A wrongly typed field is a
+  /// field error, never a thrown `TypeError`.
+  static KSParseResult<RebuildLabSchema> parse(Object? input) =>
+      _rebuildLabSchema.parse(input, RebuildLabSchema.fromMap);
+
+  /// [parse] with async refinements.
+  static Future<KSParseResult<RebuildLabSchema>> parseAsync(Object? input) =>
+      _rebuildLabSchema.parseAsync(input, RebuildLabSchema.fromMap);
 
   /// The default `KeyedFormController.scopeOf` for [RebuildLabSchema] — a write inside a
   /// list row re-validates just that row, otherwise its top-level field.

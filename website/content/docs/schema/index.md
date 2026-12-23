@@ -16,4 +16,4 @@ final schema = ks.object({
 final errors = schema.validateMap({'email': 'person@example.com', 'age': 17});
 ```
 
-`validateMap` returns keyed errors for invalid fields; it does not require generated classes or Flutter. Start with the [builder and rule catalog](docs/schema/builders), then see [objects and collections](docs/schema/composition), [refinements and async validation](docs/schema/refinements), and [code generation](docs/schema/code-generation). For variant-shaped data, see [discriminated unions](docs/schema/unions).
+`validateMap` returns keyed errors for invalid fields; it does not require generated classes or Flutter. Start with the [builder and rule catalog](docs/schema/builders), then see [objects and collections](docs/schema/composition), [refinements and async validation](docs/schema/refinements), and [code generation](docs/schema/code-generation). For variant-shaped data, see [discriminated unions](docs/schema/unions). To validate a request body on a Dart server and get a typed model back, see [parsing untrusted input](docs/schema/parsing).

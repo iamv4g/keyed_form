@@ -54,6 +54,7 @@ const docsPages = <DocsEntry>[
   DocsEntry(DocsSection.schema, 'Validation', 'Errors and localization', 'errors', 'file-code'),
   DocsEntry(DocsSection.schema, 'Modeling', 'Discriminated unions', 'unions', 'file-code'),
   DocsEntry(DocsSection.schema, 'Generation', 'Code generation', 'code-generation', 'file-code'),
+  DocsEntry(DocsSection.schema, 'Generation', 'Parsing untrusted input', 'parsing', 'shield-check'),
   DocsEntry(DocsSection.formState, 'Fundamentals', 'Form State', 'index', 'book-open'),
   DocsEntry(DocsSection.formState, 'Fundamentals', 'Controller and lifecycle', 'controller', 'file-code'),
   DocsEntry(DocsSection.formState, 'Fundamentals', 'Field handles', 'field-handles', 'text-cursor-input'),

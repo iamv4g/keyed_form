@@ -71,5 +71,17 @@ String generatedPreamble() {
   // class exposes is fully typed and never sees `_unset`.
   buffer.writeln('const _unset = Object();');
   buffer.writeln();
+
+  // Wire-format readers for `fromMap`: a nested object decoded from JSON is a
+  // `Map<String, dynamic>` (returned as is); an enum arrives by `name`.
+  buffer.writeln('Map<String, Object?> _ksMap(Object? value) =>');
+  buffer.writeln(
+    '    value is Map<String, Object?> ? value : '
+    'Map<String, Object?>.from(value! as Map);',
+  );
+  buffer.writeln();
+  buffer.writeln('E _ksEnum<E extends Enum>(List<E> values, Object? value) =>');
+  buffer.writeln('    value is E ? value : values.byName(value! as String);');
+  buffer.writeln();
   return buffer.toString();
 }

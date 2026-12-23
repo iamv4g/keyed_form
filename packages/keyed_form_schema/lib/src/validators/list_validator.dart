@@ -52,6 +52,26 @@ class KSList<E> extends KSValidator<List<E>?> {
   @override
   final KSError? error;
 
+  @override
+  String get expectedType => 'list';
+
+  /// Accepts a list whose every element [elementValidator] can coerce, such
+  /// as a decoded JSON array, and returns a `List<E>` of the converted
+  /// elements.
+  @override
+  (List<E>?,)? coerce(Object? input) {
+    if (input == null) return (null,);
+    if (input is List<E>) return (input,);
+    if (input is! List) return null;
+    final out = <E>[];
+    for (final element in input) {
+      final coerced = elementValidator.coerce(element);
+      if (coerced == null) return null;
+      out.add(coerced.$1);
+    }
+    return (out,);
+  }
+
   /// Minimum length set by [min], or `null` (metadata for the generator).
   final int? minItems;
 

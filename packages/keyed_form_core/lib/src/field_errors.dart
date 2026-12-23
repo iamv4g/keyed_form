@@ -33,6 +33,16 @@ final class FieldErrors<E> {
 
   Iterable<FieldKey> get keys => _byKey.keys;
 
+  /// These entries keyed by [FieldKey.toPath], the wire form of a key, such as
+  /// `{'email': 'Required', "stops.['row-42'].city": 'Required'}`.
+  ///
+  /// The inverse of `KeyedFormController.setServerErrorPaths`: a Dart server
+  /// can return this map in a 422 response, and the client form merges it back
+  /// onto the same fields.
+  Map<String, E> toPathMap() => {
+    for (final entry in _byKey.entries) entry.key.toPath(): entry.value,
+  };
+
   /// Drops every entry whose key is [root] or nested under it (per
   /// [FieldKey.contains]) — the operation an editor runs when a row is
   /// removed, so its field errors do not outlive it. Surviving entries keep

@@ -23,6 +23,32 @@ class KSMap<K, V> extends KSValidator<Map<K, V>?> {
   final KSError? error;
 
   @override
+  String get expectedType => 'map';
+
+  /// Accepts a map whose every key and value can be read as `K` and `V`
+  /// (through [keyValidator] and [valueValidator] when set), such as a decoded
+  /// JSON object, and returns a `Map<K, V>` of the converted entries.
+  @override
+  (Map<K, V>?,)? coerce(Object? input) {
+    if (input == null) return (null,);
+    if (input is Map<K, V>) return (input,);
+    if (input is! Map) return null;
+    final out = <K, V>{};
+    for (final entry in input.entries) {
+      final key = _coerceAs<K>(keyValidator, entry.key);
+      final value = _coerceAs<V>(valueValidator, entry.value);
+      if (key == null || value == null) return null;
+      out[key.$1] = value.$1;
+    }
+    return (out,);
+  }
+
+  static (X,)? _coerceAs<X>(KSValidator<X>? validator, Object? input) {
+    if (validator != null) return validator.coerce(input);
+    return input is X ? (input,) : null;
+  }
+
+  @override
   final bool isOptional;
 
   @override

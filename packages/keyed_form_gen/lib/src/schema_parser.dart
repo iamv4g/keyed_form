@@ -414,6 +414,7 @@ class SchemaParser {
         isOptional: isOptional,
         defaultValue: defaultValue,
         rules: rules,
+        isEnum: enumType != 'Enum',
       );
     } else if (methodName == 'map') {
       String keyType = 'Object';
@@ -532,6 +533,10 @@ class SchemaParser {
         listItemType: itemType,
         nestedClass: nestedClass,
         rules: rules,
+        listItemIsEnum:
+            nestedClass == null &&
+            itemType != 'Enum' &&
+            isEnumValidator(itemArg),
       );
     } else if (methodName == 'object' ||
         (baseExpr is MethodInvocation &&

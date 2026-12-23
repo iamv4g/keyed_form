@@ -38,6 +38,13 @@ int _mapHash(Map<Object?, Object?>? map) {
 
 const _unset = Object();
 
+Map<String, Object?> _ksMap(Object? value) => value is Map<String, Object?>
+    ? value
+    : Map<String, Object?>.from(value! as Map);
+
+E _ksEnum<E extends Enum>(List<E> values, Object? value) =>
+    value is E ? value : values.byName(value! as String);
+
 abstract interface class InvoiceSchemaCopyWith<T> {
   T call({List<LineItemSchema>? lineItems, int? total});
 }
@@ -75,6 +82,26 @@ class InvoiceSchema {
     'total': total,
   };
 
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'lineItems': lineItems.map((e) => e.toJson()).toList(),
+    'total': total,
+  };
+
+  /// Builds a [InvoiceSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory InvoiceSchema.fromMap(Map<String, Object?> map) => InvoiceSchema(
+    lineItems: map['lineItems'] == null
+        ? const []
+        : [
+            for (final e in map['lineItems'] as List)
+              LineItemSchema.fromMap(_ksMap(e)),
+          ],
+    total: map['total'] == null ? 0 : (map['total'] as num).toInt(),
+  );
+
   List<Object?> get _validationValues => [
     lineItems.map((e) => e.toMap()).toList(),
     total,
@@ -100,6 +127,16 @@ class InvoiceSchema {
     InvoiceSchema schema, [
     FieldKey? scope,
   ]) => schema.validateAsync(scope);
+
+  /// Validates [input], such as a decoded JSON body, against the schema
+  /// and builds a [InvoiceSchema] when it passes. A wrongly typed field is a
+  /// field error, never a thrown `TypeError`.
+  static KSParseResult<InvoiceSchema> parse(Object? input) =>
+      _invoiceSchema.parse(input, InvoiceSchema.fromMap);
+
+  /// [parse] with async refinements.
+  static Future<KSParseResult<InvoiceSchema>> parseAsync(Object? input) =>
+      _invoiceSchema.parseAsync(input, InvoiceSchema.fromMap);
 
   /// The default `KeyedFormController.scopeOf` for [InvoiceSchema] — a write inside a
   /// list row re-validates just that row, otherwise its top-level field.
@@ -224,6 +261,25 @@ class LineItemSchema implements KeyedRow {
     'quantity': quantity,
     'unitPrice': unitPrice,
   };
+
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {
+    'clientId': clientId,
+    'description': description,
+    'quantity': quantity,
+    'unitPrice': unitPrice,
+  };
+
+  /// Builds a [LineItemSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory LineItemSchema.fromMap(Map<String, Object?> map) => LineItemSchema(
+    clientId: (map['clientId'] as String?) ?? const Uuid().v4(),
+    description: map['description'] == null ? '' : map['description'] as String,
+    quantity: map['quantity'] == null ? 1 : (map['quantity'] as num).toInt(),
+    unitPrice: map['unitPrice'] == null ? 0 : (map['unitPrice'] as num).toInt(),
+  );
 
   @override
   bool operator ==(Object other) {
