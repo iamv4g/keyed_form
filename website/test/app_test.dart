@@ -190,15 +190,18 @@ void main() {
     testComponents('HeroSection renders headline, command bar and CTAs', (tester) async {
       tester.pumpComponent(const HeroSection());
 
-      expect(find.text('Big forms. Less code.'), findsOneComponent);
-      expect(find.text('One rebuild per keystroke.'), findsOneComponent);
+      expect(find.text('Big forms, made easy.'), findsOneComponent);
+      expect(
+        find.text(' handles nested fields, dependent rules and rebuilds, so big forms stay fast.'),
+        findsOneComponent,
+      );
       for (final chip in ['MIT', 'Pure Dart core', 'Flutter']) {
         expect(find.text(chip), findsOneComponent);
       }
       expect(find.text('flutter pub add keyed_form_flutter keyed_form_schema'), findsOneComponent);
       expect(find.text('COPY'), findsOneComponent);
       expect(find.text('Build your first form →'), findsOneComponent);
-      expect(find.text('Open full playground →'), findsOneComponent);
+      expect(find.text('GitHub ↗'), findsOneComponent);
     });
 
     // Typing is exercised in a real browser (see the redesign's CDP checks):
