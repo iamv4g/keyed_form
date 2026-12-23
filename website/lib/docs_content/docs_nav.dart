@@ -35,6 +35,7 @@ class DocsEntry {
 /// Sidebar order and Prev/Next all come from this list.
 const docsPages = <DocsEntry>[
   DocsEntry(DocsSection.guides, 'Getting started', 'Guides', 'index', 'book-open'),
+  DocsEntry(DocsSection.guides, 'Getting started', 'Why keyed_form', 'why', 'sparkles'),
   DocsEntry(DocsSection.guides, 'Getting started', 'Installation', 'installation', 'file-code'),
   DocsEntry(DocsSection.guides, 'Getting started', 'Quickstart', 'quickstart', 'file-code'),
   DocsEntry(DocsSection.guides, 'Getting started', 'How it works', 'how-it-works', 'file-code'),

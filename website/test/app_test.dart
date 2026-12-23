@@ -264,7 +264,7 @@ void main() {
 
   test('search index contains reorganized pages and track labels', () {
     final entries = readDocsSearchIndex();
-    expect(entries.where((e) => e['section']!.isEmpty).length, 39);
+    expect(entries.where((e) => e['section']!.isEmpty).length, 40);
     expect(entries.any((entry) => entry['docSectionTitle'] == 'Docs'), isFalse);
     expect(entries.any((entry) => entry['url']!.endsWith('/docs/validation')), isFalse);
 
@@ -284,7 +284,7 @@ void main() {
         .where((path) => path.endsWith('.md'))
         .toSet();
     final paths = docsPages.map((page) => page.contentPath).toList();
-    expect(paths, hasLength(39));
+    expect(paths, hasLength(40));
     expect(paths.toSet(), hasLength(paths.length));
     expect(paths.toSet(), files);
     expect(docsSections.map((section) => section.label), [

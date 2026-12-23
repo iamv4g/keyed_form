@@ -210,6 +210,7 @@ class _Sidebar extends StatelessComponent {
     return switch (name) {
       'book-open' => lucide.BookOpen(width: size, height: size),
       'download' => lucide.Download(width: size, height: size),
+      'sparkles' => lucide.Sparkles(width: size, height: size),
       'rocket' => lucide.Rocket(width: size, height: size),
       'workflow' => lucide.Workflow(width: size, height: size),
       'package' => lucide.Package(width: size, height: size),
