@@ -58,6 +58,8 @@ abstract interface class SignupSchemaCopyWith<T> {
     AddressSchema? address,
     List<StopSchema>? stops,
     List<ActivitySchema>? activities,
+    PaymentSchema? payment,
+    RefundSchema? refund,
   });
 }
 
@@ -78,6 +80,8 @@ class _SignupSchemaCopyWithImpl implements SignupSchemaCopyWith<SignupSchema> {
     AddressSchema? address,
     List<StopSchema>? stops,
     List<ActivitySchema>? activities,
+    PaymentSchema? payment,
+    Object? refund = _unset,
   }) => SignupSchema(
     email: email ?? _value.email,
     age: identical(age, _unset) ? _value.age : age as int?,
@@ -92,6 +96,8 @@ class _SignupSchemaCopyWithImpl implements SignupSchemaCopyWith<SignupSchema> {
     address: address ?? _value.address,
     stops: stops ?? _value.stops,
     activities: activities ?? _value.activities,
+    payment: payment ?? _value.payment,
+    refund: identical(refund, _unset) ? _value.refund : refund as RefundSchema?,
   );
 }
 
@@ -108,6 +114,8 @@ class SignupSchema {
     this.address = const AddressSchema(),
     this.stops = const [],
     this.activities = const [],
+    this.payment = const CardPaymentSchema(),
+    this.refund,
   });
 
   final String email;
@@ -121,6 +129,8 @@ class SignupSchema {
   final AddressSchema address;
   final List<StopSchema> stops;
   final List<ActivitySchema> activities;
+  final PaymentSchema payment;
+  final RefundSchema? refund;
 
   /// Creates a new [SignupSchema] instance with auto-generated UUID if needed.
   factory SignupSchema.create({
@@ -135,6 +145,8 @@ class SignupSchema {
     AddressSchema? address,
     List<StopSchema>? stops,
     List<ActivitySchema>? activities,
+    PaymentSchema? payment,
+    RefundSchema? refund,
   }) {
     return SignupSchema(
       email: email ?? '',
@@ -148,6 +160,8 @@ class SignupSchema {
       address: address ?? const AddressSchema(),
       stops: stops ?? const [],
       activities: activities ?? const [],
+      payment: payment ?? const CardPaymentSchema(),
+      refund: refund,
     );
   }
 
@@ -164,9 +178,11 @@ class SignupSchema {
     'tags': tags,
     'scores': scores,
     'limits': limits,
-    'address': address?.toMap(),
+    'address': address.toMap(),
     'stops': stops.map((e) => e.toMap()).toList(),
     'activities': activities.map((e) => e.toMap()).toList(),
+    'payment': payment.toMap(),
+    'refund': refund?.toMap(),
   };
 
   /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
@@ -183,6 +199,8 @@ class SignupSchema {
     'address': address.toJson(),
     'stops': stops.map((e) => e.toJson()).toList(),
     'activities': activities.map((e) => e.toJson()).toList(),
+    'payment': payment.toJson(),
+    'refund': refund?.toJson(),
   };
 
   /// Builds a [SignupSchema] from [map], its `toMap()` or `toJson()` form.
@@ -217,6 +235,12 @@ class SignupSchema {
             for (final e in map['activities'] as List)
               ActivitySchema.fromMap(_ksMap(e)),
           ],
+    payment: map['payment'] == null
+        ? const CardPaymentSchema()
+        : PaymentSchema.fromMap(_ksMap(map['payment'])),
+    refund: map['refund'] == null
+        ? null
+        : RefundSchema.fromMap(_ksMap(map['refund'])),
   );
 
   List<Object?> get _validationValues => [
@@ -228,9 +252,11 @@ class SignupSchema {
     tags,
     scores,
     limits,
-    address?.toMap(),
+    address.toMap(),
     stops.map((e) => e.toMap()).toList(),
     activities.map((e) => e.toMap()).toList(),
+    payment.toMap(),
+    refund?.toMap(),
   ];
 
   /// Validates this [SignupSchema] against its schema. Pass [scope] (a `FieldKey`)
@@ -282,7 +308,9 @@ class SignupSchema {
         _mapEquals(limits, other.limits) &&
         address == other.address &&
         _listEquals(stops, other.stops) &&
-        _listEquals(activities, other.activities);
+        _listEquals(activities, other.activities) &&
+        payment == other.payment &&
+        refund == other.refund;
   }
 
   @override
@@ -298,6 +326,8 @@ class SignupSchema {
     address,
     Object.hashAll(stops),
     Object.hashAll(activities),
+    payment,
+    refund,
   );
 }
 
@@ -381,6 +411,24 @@ abstract final class SignupFields {
         set: (x, v) => x.copyWith(activities: v),
       );
 
+  /// Field references for the nested `payment` object — `SignupFields.payment.<field>`. Also a field reference to the whole `PaymentSchema` for `patch`.
+  static PaymentFieldRefs get payment => PaymentFieldRefs(
+    StrictFieldRef<SignupSchema, PaymentSchema>.of(
+      key: FieldKey.name('payment'),
+      get: (x) => x.payment,
+      set: (x, v) => x.copyWith(payment: v),
+    ),
+  );
+
+  /// Field references for the nested `refund` object — `SignupFields.refund.<field>`. Also a field reference to the whole `RefundSchema` for `patch`.
+  static RefundFieldRefs get refund => RefundFieldRefs(
+    StrictFieldRef<SignupSchema, RefundSchema?>.of(
+      key: FieldKey.name('refund'),
+      get: (x) => x.refund,
+      set: (x, v) => x.copyWith(refund: v),
+    ).whenPresent(),
+  );
+
   /// Field references for the `stops` row identified by `stopClientId`.
   /// Reads null / writes are a no-op if that row no longer exists.
   static StopFieldRefs stop({required String stopClientId}) =>
@@ -401,6 +449,69 @@ final class AddressFieldRefs
 
   /// `FieldRef` to `AddressFields.city`.
   FieldRef<SignupSchema, String> get city => inner.then(AddressFields.city);
+}
+
+/// Field references for a [PaymentSchema] within [SignupSchema].
+final class PaymentFieldRefs
+    extends DelegatingFieldRef<SignupSchema, PaymentSchema> {
+  PaymentFieldRefs(super.inner);
+
+  /// Narrows to the `card` variant ([CardPaymentSchema]) — null / no-op when this PaymentSchema is a different variant.
+  CardPaymentFieldRefs get asCard =>
+      CardPaymentFieldRefs(inner.narrow(_PaymentVariants.card));
+
+  /// Narrows to the `cash` variant ([CashPaymentSchema]) — null / no-op when this PaymentSchema is a different variant.
+  CashPaymentFieldRefs get asCash =>
+      CashPaymentFieldRefs(inner.narrow(_PaymentVariants.cash));
+}
+
+/// Field references for a [CardPaymentSchema] within [SignupSchema].
+final class CardPaymentFieldRefs
+    extends DelegatingFieldRef<SignupSchema, CardPaymentSchema> {
+  CardPaymentFieldRefs(super.inner);
+
+  /// `FieldRef` to `CardPaymentFields.last4`.
+  FieldRef<SignupSchema, String> get last4 =>
+      inner.then(CardPaymentFields.last4);
+}
+
+/// Field references for a [CashPaymentSchema] within [SignupSchema].
+final class CashPaymentFieldRefs
+    extends DelegatingFieldRef<SignupSchema, CashPaymentSchema> {
+  CashPaymentFieldRefs(super.inner);
+}
+
+/// Field references for a [RefundSchema] within [SignupSchema].
+final class RefundFieldRefs
+    extends DelegatingFieldRef<SignupSchema, RefundSchema> {
+  RefundFieldRefs(super.inner);
+
+  /// Narrows to the `bank` variant ([BankRefundSchema]) — null / no-op when this RefundSchema is a different variant.
+  BankRefundFieldRefs get asBank =>
+      BankRefundFieldRefs(inner.narrow(_RefundVariants.bank));
+
+  /// Narrows to the `voucher` variant ([VoucherRefundSchema]) — null / no-op when this RefundSchema is a different variant.
+  VoucherRefundFieldRefs get asVoucher =>
+      VoucherRefundFieldRefs(inner.narrow(_RefundVariants.voucher));
+}
+
+/// Field references for a [BankRefundSchema] within [SignupSchema].
+final class BankRefundFieldRefs
+    extends DelegatingFieldRef<SignupSchema, BankRefundSchema> {
+  BankRefundFieldRefs(super.inner);
+
+  /// `FieldRef` to `BankRefundFields.iban`.
+  FieldRef<SignupSchema, String> get iban => inner.then(BankRefundFields.iban);
+}
+
+/// Field references for a [VoucherRefundSchema] within [SignupSchema].
+final class VoucherRefundFieldRefs
+    extends DelegatingFieldRef<SignupSchema, VoucherRefundSchema> {
+  VoucherRefundFieldRefs(super.inner);
+
+  /// `FieldRef` to `VoucherRefundFields.code`.
+  FieldRef<SignupSchema, String> get code =>
+      inner.then(VoucherRefundFields.code);
 }
 
 /// Field references for a [StopSchema] within [SignupSchema].
@@ -829,5 +940,433 @@ abstract final class VisitActivityFields {
         key: FieldKey.name('place'),
         get: (x) => x.place,
         set: (x, v) => x.copyWith(place: v),
+      );
+}
+
+abstract interface class PaymentSchemaCopyWith<T> {
+  T call();
+}
+
+class _PaymentSchemaCopyWithImpl
+    implements PaymentSchemaCopyWith<PaymentSchema> {
+  const _PaymentSchemaCopyWithImpl(this._value);
+  final PaymentSchema _value;
+
+  @override
+  PaymentSchema call() => switch (_value) {
+    CardPaymentSchema x => x.copyWith(),
+    CashPaymentSchema x => x.copyWith(),
+  };
+}
+
+sealed class PaymentSchema {
+  const PaymentSchema();
+
+  String get method;
+
+  PaymentSchemaCopyWith<PaymentSchema> get copyWith =>
+      _PaymentSchemaCopyWithImpl(this);
+
+  Map<String, Object?> toMap() => switch (this) {
+    CardPaymentSchema x => x.toMap(),
+    CashPaymentSchema x => x.toMap(),
+  };
+
+  /// [toMap] in JSON-safe form: enums are written by `name`.
+  Map<String, Object?> toJson() => switch (this) {
+    CardPaymentSchema x => x.toJson(),
+    CashPaymentSchema x => x.toJson(),
+  };
+
+  /// Builds the [PaymentSchema] variant that `map['method']` names. The map must
+  /// already satisfy the schema: use `parse` for untrusted input.
+  factory PaymentSchema.fromMap(Map<String, Object?> map) =>
+      switch (map['method']?.toString()) {
+        'card' => CardPaymentSchema.fromMap(map),
+        'cash' => CashPaymentSchema.fromMap(map),
+        final other => throw ArgumentError.value(
+          other,
+          'method',
+          'No PaymentSchema variant',
+        ),
+      };
+
+  FieldErrors<String> validate([FieldKey? scope]) => switch (this) {
+    CardPaymentSchema x => x.validate(scope),
+    CashPaymentSchema x => x.validate(scope),
+  };
+
+  Future<FieldErrors<String>> validateAsync([FieldKey? scope]) =>
+      switch (this) {
+        CardPaymentSchema x => x.validateAsync(scope),
+        CashPaymentSchema x => x.validateAsync(scope),
+      };
+}
+
+abstract final class _PaymentVariants {
+  static final card = VariantFieldRef<PaymentSchema, CardPaymentSchema>.type();
+  static final cash = VariantFieldRef<PaymentSchema, CashPaymentSchema>.type();
+}
+
+abstract final class PaymentFields {}
+
+abstract interface class CardPaymentSchemaCopyWith<T>
+    implements PaymentSchemaCopyWith<T> {
+  T call({String? last4});
+}
+
+class _CardPaymentSchemaCopyWithImpl
+    implements CardPaymentSchemaCopyWith<CardPaymentSchema> {
+  const _CardPaymentSchemaCopyWithImpl(this._value);
+  final CardPaymentSchema _value;
+
+  @override
+  CardPaymentSchema call({String? last4}) =>
+      CardPaymentSchema(last4: last4 ?? _value.last4);
+}
+
+class CardPaymentSchema extends PaymentSchema {
+  const CardPaymentSchema({this.last4 = ''});
+
+  final String last4;
+
+  @override
+  String get method => 'card';
+
+  /// Creates a new [CardPaymentSchema] instance with auto-generated UUID if needed.
+  factory CardPaymentSchema.create({String? last4}) {
+    return CardPaymentSchema(last4: last4 ?? '');
+  }
+
+  @override
+  CardPaymentSchemaCopyWith<CardPaymentSchema> get copyWith =>
+      _CardPaymentSchemaCopyWithImpl(this);
+
+  @override
+  Map<String, Object?> toMap() => {'method': method, 'last4': last4};
+
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  @override
+  Map<String, Object?> toJson() => {'method': method, 'last4': last4};
+
+  /// Builds a [CardPaymentSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory CardPaymentSchema.fromMap(Map<String, Object?> map) =>
+      CardPaymentSchema(
+        last4: map['last4'] == null ? '' : map['last4'] as String,
+      );
+
+  List<Object?> get _validationValues => [last4];
+
+  @override
+  FieldErrors<String> validate([FieldKey? scope]) =>
+      signupSchema.validateValues(_validationValues, scope: scope);
+
+  @override
+  Future<FieldErrors<String>> validateAsync([FieldKey? scope]) =>
+      signupSchema.validateValuesAsync(_validationValues, scope: scope);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is CardPaymentSchema && last4 == other.last4;
+  }
+
+  @override
+  int get hashCode => last4.hashCode;
+}
+
+abstract final class CardPaymentFields {
+  static StrictFieldRef<CardPaymentSchema, String> get last4 =>
+      StrictFieldRef<CardPaymentSchema, String>.of(
+        key: FieldKey.name('last4'),
+        get: (x) => x.last4,
+        set: (x, v) => x.copyWith(last4: v),
+      );
+}
+
+abstract interface class CashPaymentSchemaCopyWith<T>
+    implements PaymentSchemaCopyWith<T> {
+  T call();
+}
+
+class _CashPaymentSchemaCopyWithImpl
+    implements CashPaymentSchemaCopyWith<CashPaymentSchema> {
+  const _CashPaymentSchemaCopyWithImpl(this._value);
+  final CashPaymentSchema _value;
+
+  @override
+  CashPaymentSchema call() => CashPaymentSchema();
+}
+
+class CashPaymentSchema extends PaymentSchema {
+  const CashPaymentSchema();
+
+  @override
+  String get method => 'cash';
+
+  /// Creates a new [CashPaymentSchema] instance with auto-generated UUID if needed.
+  factory CashPaymentSchema.create() {
+    return CashPaymentSchema();
+  }
+
+  @override
+  CashPaymentSchemaCopyWith<CashPaymentSchema> get copyWith =>
+      _CashPaymentSchemaCopyWithImpl(this);
+
+  @override
+  Map<String, Object?> toMap() => {'method': method};
+
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  @override
+  Map<String, Object?> toJson() => {'method': method};
+
+  /// Builds a [CashPaymentSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory CashPaymentSchema.fromMap(Map<String, Object?> map) =>
+      CashPaymentSchema();
+
+  List<Object?> get _validationValues => [];
+
+  @override
+  FieldErrors<String> validate([FieldKey? scope]) =>
+      signupSchema.validateValues(_validationValues, scope: scope);
+
+  @override
+  Future<FieldErrors<String>> validateAsync([FieldKey? scope]) =>
+      signupSchema.validateValuesAsync(_validationValues, scope: scope);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is CashPaymentSchema && true;
+  }
+
+  @override
+  int get hashCode => 0;
+}
+
+abstract final class CashPaymentFields {}
+
+abstract interface class RefundSchemaCopyWith<T> {
+  T call();
+}
+
+class _RefundSchemaCopyWithImpl implements RefundSchemaCopyWith<RefundSchema> {
+  const _RefundSchemaCopyWithImpl(this._value);
+  final RefundSchema _value;
+
+  @override
+  RefundSchema call() => switch (_value) {
+    BankRefundSchema x => x.copyWith(),
+    VoucherRefundSchema x => x.copyWith(),
+  };
+}
+
+sealed class RefundSchema {
+  const RefundSchema();
+
+  String get via;
+
+  RefundSchemaCopyWith<RefundSchema> get copyWith =>
+      _RefundSchemaCopyWithImpl(this);
+
+  Map<String, Object?> toMap() => switch (this) {
+    BankRefundSchema x => x.toMap(),
+    VoucherRefundSchema x => x.toMap(),
+  };
+
+  /// [toMap] in JSON-safe form: enums are written by `name`.
+  Map<String, Object?> toJson() => switch (this) {
+    BankRefundSchema x => x.toJson(),
+    VoucherRefundSchema x => x.toJson(),
+  };
+
+  /// Builds the [RefundSchema] variant that `map['via']` names. The map must
+  /// already satisfy the schema: use `parse` for untrusted input.
+  factory RefundSchema.fromMap(Map<String, Object?> map) =>
+      switch (map['via']?.toString()) {
+        'bank' => BankRefundSchema.fromMap(map),
+        'voucher' => VoucherRefundSchema.fromMap(map),
+        final other => throw ArgumentError.value(
+          other,
+          'via',
+          'No RefundSchema variant',
+        ),
+      };
+
+  FieldErrors<String> validate([FieldKey? scope]) => switch (this) {
+    BankRefundSchema x => x.validate(scope),
+    VoucherRefundSchema x => x.validate(scope),
+  };
+
+  Future<FieldErrors<String>> validateAsync([FieldKey? scope]) =>
+      switch (this) {
+        BankRefundSchema x => x.validateAsync(scope),
+        VoucherRefundSchema x => x.validateAsync(scope),
+      };
+}
+
+abstract final class _RefundVariants {
+  static final bank = VariantFieldRef<RefundSchema, BankRefundSchema>.type();
+  static final voucher =
+      VariantFieldRef<RefundSchema, VoucherRefundSchema>.type();
+}
+
+abstract final class RefundFields {}
+
+abstract interface class BankRefundSchemaCopyWith<T>
+    implements RefundSchemaCopyWith<T> {
+  T call({String? iban});
+}
+
+class _BankRefundSchemaCopyWithImpl
+    implements BankRefundSchemaCopyWith<BankRefundSchema> {
+  const _BankRefundSchemaCopyWithImpl(this._value);
+  final BankRefundSchema _value;
+
+  @override
+  BankRefundSchema call({String? iban}) =>
+      BankRefundSchema(iban: iban ?? _value.iban);
+}
+
+class BankRefundSchema extends RefundSchema {
+  const BankRefundSchema({this.iban = ''});
+
+  final String iban;
+
+  @override
+  String get via => 'bank';
+
+  /// Creates a new [BankRefundSchema] instance with auto-generated UUID if needed.
+  factory BankRefundSchema.create({String? iban}) {
+    return BankRefundSchema(iban: iban ?? '');
+  }
+
+  @override
+  BankRefundSchemaCopyWith<BankRefundSchema> get copyWith =>
+      _BankRefundSchemaCopyWithImpl(this);
+
+  @override
+  Map<String, Object?> toMap() => {'via': via, 'iban': iban};
+
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  @override
+  Map<String, Object?> toJson() => {'via': via, 'iban': iban};
+
+  /// Builds a [BankRefundSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory BankRefundSchema.fromMap(Map<String, Object?> map) =>
+      BankRefundSchema(iban: map['iban'] == null ? '' : map['iban'] as String);
+
+  List<Object?> get _validationValues => [iban];
+
+  @override
+  FieldErrors<String> validate([FieldKey? scope]) =>
+      signupSchema.validateValues(_validationValues, scope: scope);
+
+  @override
+  Future<FieldErrors<String>> validateAsync([FieldKey? scope]) =>
+      signupSchema.validateValuesAsync(_validationValues, scope: scope);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is BankRefundSchema && iban == other.iban;
+  }
+
+  @override
+  int get hashCode => iban.hashCode;
+}
+
+abstract final class BankRefundFields {
+  static StrictFieldRef<BankRefundSchema, String> get iban =>
+      StrictFieldRef<BankRefundSchema, String>.of(
+        key: FieldKey.name('iban'),
+        get: (x) => x.iban,
+        set: (x, v) => x.copyWith(iban: v),
+      );
+}
+
+abstract interface class VoucherRefundSchemaCopyWith<T>
+    implements RefundSchemaCopyWith<T> {
+  T call({String? code});
+}
+
+class _VoucherRefundSchemaCopyWithImpl
+    implements VoucherRefundSchemaCopyWith<VoucherRefundSchema> {
+  const _VoucherRefundSchemaCopyWithImpl(this._value);
+  final VoucherRefundSchema _value;
+
+  @override
+  VoucherRefundSchema call({String? code}) =>
+      VoucherRefundSchema(code: code ?? _value.code);
+}
+
+class VoucherRefundSchema extends RefundSchema {
+  const VoucherRefundSchema({this.code = ''});
+
+  final String code;
+
+  @override
+  String get via => 'voucher';
+
+  /// Creates a new [VoucherRefundSchema] instance with auto-generated UUID if needed.
+  factory VoucherRefundSchema.create({String? code}) {
+    return VoucherRefundSchema(code: code ?? '');
+  }
+
+  @override
+  VoucherRefundSchemaCopyWith<VoucherRefundSchema> get copyWith =>
+      _VoucherRefundSchemaCopyWithImpl(this);
+
+  @override
+  Map<String, Object?> toMap() => {'via': via, 'code': code};
+
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  @override
+  Map<String, Object?> toJson() => {'via': via, 'code': code};
+
+  /// Builds a [VoucherRefundSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory VoucherRefundSchema.fromMap(Map<String, Object?> map) =>
+      VoucherRefundSchema(
+        code: map['code'] == null ? '' : map['code'] as String,
+      );
+
+  List<Object?> get _validationValues => [code];
+
+  @override
+  FieldErrors<String> validate([FieldKey? scope]) =>
+      signupSchema.validateValues(_validationValues, scope: scope);
+
+  @override
+  Future<FieldErrors<String>> validateAsync([FieldKey? scope]) =>
+      signupSchema.validateValuesAsync(_validationValues, scope: scope);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is VoucherRefundSchema && code == other.code;
+  }
+
+  @override
+  int get hashCode => code.hashCode;
+}
+
+abstract final class VoucherRefundFields {
+  static StrictFieldRef<VoucherRefundSchema, String> get code =>
+      StrictFieldRef<VoucherRefundSchema, String>.of(
+        key: FieldKey.name('code'),
+        get: (x) => x.code,
+        set: (x, v) => x.copyWith(code: v),
       );
 }

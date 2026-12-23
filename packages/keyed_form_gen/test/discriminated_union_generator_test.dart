@@ -536,7 +536,7 @@ void main() {
         final code = dataClassGen.generate(variant);
 
         expect(code, contains("'tags': tags.map((e) => e.toMap()).toList(),"));
-        expect(code, contains("'meta': meta?.toMap(),"));
+        expect(code, contains("'meta': meta.toMap(),"));
       },
     );
 

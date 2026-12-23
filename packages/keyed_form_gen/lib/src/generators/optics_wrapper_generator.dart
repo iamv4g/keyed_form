@@ -120,6 +120,19 @@ void emitObjectWrapper(
   String wrapperName,
   String suffix,
 ) {
+  // A nested union field gets the union wrapper, with an `asX` narrowing
+  // getter per variant, like a union list row.
+  if (structClass.isUnion) {
+    _emitUnionWrapper(
+      w,
+      emitted,
+      rootClassName,
+      structClass,
+      wrapperName,
+      suffix,
+    );
+    return;
+  }
   if (!emitted.add(wrapperName)) return;
   _emitWrapperHeader(
     w,

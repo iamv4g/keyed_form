@@ -578,6 +578,11 @@ class SchemaParser {
       );
       if (nestedClass != null) {
         final type = isNullable ? '${nestedClass.name}?' : nestedClass.name;
+        // A sealed union base cannot be instantiated: a non-nullable union
+        // field defaults to its first variant.
+        final defaultClass = nestedClass.isUnion
+            ? nestedClass.unionVariants?.values.firstOrNull
+            : nestedClass;
         return ParsedField(
           name: fieldName,
           dartType: type,
@@ -585,7 +590,9 @@ class SchemaParser {
           isOptional: isOptional,
           defaultValue:
               defaultValue ??
-              (isNullable ? null : 'const ${nestedClass.name}()'),
+              (isNullable || defaultClass == null
+                  ? null
+                  : 'const ${defaultClass.name}()'),
           isNestedObject: true,
           nestedClass: nestedClass,
           rules: rules,
@@ -694,7 +701,7 @@ class SchemaParser {
           // string 'object' for a `ks.object({...})` variant), which
           // generated code referencing an undefined `object` identifier.
           schemaName,
-          isListItem: true,
+          isListItem: isListItem,
           outClasses: outClasses,
           parentClass: unionClass,
           listFieldNameInParent: listFieldNameInParent,
@@ -706,7 +713,7 @@ class SchemaParser {
           final updatedVariant = ParsedClass(
             name: variantClass.name,
             schemaName: variantClass.schemaName,
-            isListItem: true,
+            isListItem: isListItem,
             isFunction: variantClass.isFunction,
             fields: variantClass.fields,
             refinements: variantClass.refinements,
@@ -751,11 +758,6 @@ class SchemaParser {
     return unionClass;
   }
 
-  /// Walks up [parentClass] until it finds one with a non-empty
-  /// [ParsedClass.schemaName] — a plain nested/list-item object deliberately
-  /// carries an empty one (see the `list` branch of [_parseField]), so this
-  /// always bottoms out at the true root schema, however many such classes
-  /// sit in between.
   /// The first top-level variable or function in [unit] named one of
   /// [names], if any.
   ({String name, bool isFunction})? _siblingSchema(
@@ -777,6 +779,11 @@ class SchemaParser {
     return null;
   }
 
+  /// Walks up [parentClass] until it finds one with a non-empty
+  /// [ParsedClass.schemaName] — a plain nested/list-item object deliberately
+  /// carries an empty one (see the `list` branch of [_parseField]), so this
+  /// always bottoms out at the true root schema, however many such classes
+  /// sit in between.
   String _nearestSchemaName(ParsedClass? cls) {
     var current = cls;
     while (current != null) {
