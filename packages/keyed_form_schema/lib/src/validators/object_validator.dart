@@ -333,6 +333,17 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
                 if (err != null) errors[k] = err;
               }
             }
+          } else {
+            // Scalar items: each one's own rules, keyed by position.
+            final items = validator.coerce(fieldValue)?.$1;
+            if (items != null) {
+              for (var j = 0; j < items.length; j++) {
+                final itemKey = fieldKey + .id(j);
+                if (scope != null && !scope.contains(itemKey)) continue;
+                final itemError = elemValidator.validate(items[j]);
+                if (itemError != null) errors[itemKey] = itemError;
+              }
+            }
           }
         }
       } else {
@@ -460,7 +471,7 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
           }
           continue;
         }
-        final nestedErrors = validator.validateMap(
+        final nestedErrors = await validator.validateMapAsync(
           nestedMap,
           prefix: fieldKey,
           scope: fieldScope,
@@ -492,14 +503,26 @@ class KSObject extends KSValidator<Map<String, Object?>?> {
                       prefix: itemKey,
                       scope: itemScope,
                     )
-                  : (elemValidator as KSDiscriminatedUnion).validateMap(
-                      typedItem,
-                      prefix: itemKey,
-                      scope: itemScope,
-                    );
+                  : await (elemValidator as KSDiscriminatedUnion)
+                        .validateMapAsync(
+                          typedItem,
+                          prefix: itemKey,
+                          scope: itemScope,
+                        );
               for (final k in itemErrors.keys) {
                 final err = itemErrors.byKey(k);
                 if (err != null) errors[k] = err;
+              }
+            }
+          } else {
+            // Scalar items: each one's own rules, keyed by position.
+            final items = validator.coerce(fieldValue)?.$1;
+            if (items != null) {
+              for (var j = 0; j < items.length; j++) {
+                final itemKey = fieldKey + .id(j);
+                if (scope != null && !scope.contains(itemKey)) continue;
+                final itemError = await elemValidator.validateAsync(items[j]);
+                if (itemError != null) errors[itemKey] = itemError;
               }
             }
           }

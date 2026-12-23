@@ -13,6 +13,14 @@
   from it, returning a `KSParseResult` (`KSParseSuccess` or
   `KSParseFailure`). `keyed_form_gen` 0.2.4 generates a `parse` on each model
   that calls it.
+- Fix: the items of a list of scalars were never checked against their own
+  rules. `ks.list(ks.string().min(3))` accepted `['ab']`. Each item is now
+  validated, and its error is keyed by position (`tags.[1]`). A scope on one
+  item checks only that item.
+- Fix: `validateMapAsync` validated a discriminated union (a nested union
+  field or union list rows) through the synchronous path, so an async
+  refinement inside a variant threw `KSAsyncValidationError` instead of
+  running. It now awaits the union's `validateMapAsync`.
 - Depend on `keyed_form_core ^0.2.1`.
 
 ## 0.2.0
