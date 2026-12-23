@@ -552,10 +552,24 @@ class SchemaParser {
               'map',
             ].contains(methodName))) {
       final nestedClassName = '${capitalize(fieldName)}$suffix';
+      // A nested object validates through the root (it gets no validate()
+      // of its own) unless a sibling top-level `<field>Schema` declaration
+      // exists to call. Naming one that does not exist generated code
+      // referencing an undefined identifier. A nested union always needs a
+      // schemaName (see the list branch), so it falls back to the nearest
+      // ancestor's.
+      final sibling = _siblingSchema(compilationUnit, {
+        '$fieldName$suffix',
+        '${fieldName}Schema',
+      });
+      final isUnionField =
+          baseExpr is MethodInvocation &&
+          baseExpr.methodName.name == 'discriminatedUnion';
       final nestedClass = _parseObjectExpression(
         expr,
         nestedClassName,
-        '$fieldName$suffix',
+        sibling?.name ?? (isUnionField ? _nearestSchemaName(parentClass) : ''),
+        isFunction: sibling?.isFunction ?? false,
         isListItem: false,
         outClasses: outClasses,
         parentClass: parentClass,
@@ -742,6 +756,27 @@ class SchemaParser {
   /// carries an empty one (see the `list` branch of [_parseField]), so this
   /// always bottoms out at the true root schema, however many such classes
   /// sit in between.
+  /// The first top-level variable or function in [unit] named one of
+  /// [names], if any.
+  ({String name, bool isFunction})? _siblingSchema(
+    CompilationUnit? unit,
+    Set<String> names,
+  ) {
+    if (unit == null) return null;
+    for (final d in unit.declarations) {
+      if (d is TopLevelVariableDeclaration) {
+        for (final v in d.variables.variables) {
+          if (names.contains(v.name.lexeme)) {
+            return (name: v.name.lexeme, isFunction: false);
+          }
+        }
+      } else if (d is FunctionDeclaration && names.contains(d.name.lexeme)) {
+        return (name: d.name.lexeme, isFunction: true);
+      }
+    }
+    return null;
+  }
+
   String _nearestSchemaName(ParsedClass? cls) {
     var current = cls;
     while (current != null) {

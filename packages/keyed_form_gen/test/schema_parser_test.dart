@@ -1,6 +1,7 @@
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:keyed_form_gen/src/models/schema_model.dart';
 import 'package:keyed_form_gen/src/schema_parser.dart';
 import 'package:test/test.dart';
 
@@ -603,6 +604,55 @@ final testSchema = ks.object({
 
       final itemClass = classes.first.fields.single.nestedClass!;
       expect(itemClass.schemaName, 'itemSchema');
+    });
+  });
+
+  group('inline nested object schemaName', () {
+    const parser = SchemaParser();
+
+    ParsedClass nestedOf(String source) {
+      final unit = parseString(content: source).unit;
+      final decl = unit.declarations.last as TopLevelVariableDeclaration;
+      final classes = parser.parseElement(
+        _FakeElement('testSchema'),
+        decl,
+        compilationUnit: unit,
+      );
+      return classes.first.fields.single.nestedClass!;
+    }
+
+    test('is empty without a sibling declaration, so no validate() names an '
+        'undefined `<field>Schema`', () {
+      final nested = nestedOf('''
+final testSchema = ks.object({
+  'address': ks.object({'city': ks.string()}),
+});
+''');
+      expect(nested.schemaName, '');
+    });
+
+    test('names a sibling top-level variable when one exists', () {
+      final nested = nestedOf('''
+final addressSchema = ks.object({'city': ks.string()});
+
+final testSchema = ks.object({
+  'address': ks.object({'city': ks.string()}),
+});
+''');
+      expect(nested.schemaName, 'addressSchema');
+      expect(nested.isFunction, isFalse);
+    });
+
+    test('calls a sibling top-level function when one exists', () {
+      final nested = nestedOf('''
+KSObject addressSchema() => ks.object({'city': ks.string()});
+
+final testSchema = ks.object({
+  'address': ks.object({'city': ks.string()}),
+});
+''');
+      expect(nested.schemaName, 'addressSchema');
+      expect(nested.isFunction, isTrue);
     });
   });
 

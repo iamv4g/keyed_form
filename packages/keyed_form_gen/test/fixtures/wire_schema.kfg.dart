@@ -45,102 +45,6 @@ Map<String, Object?> _ksMap(Object? value) => value is Map<String, Object?>
 E _ksEnum<E extends Enum>(List<E> values, Object? value) =>
     value is E ? value : values.byName(value! as String);
 
-abstract interface class AddressSchemaCopyWith<T> {
-  T call({String? city});
-}
-
-class _AddressSchemaCopyWithImpl
-    implements AddressSchemaCopyWith<AddressSchema> {
-  const _AddressSchemaCopyWithImpl(this._value);
-  final AddressSchema _value;
-
-  @override
-  AddressSchema call({String? city}) =>
-      AddressSchema(city: city ?? _value.city);
-}
-
-class AddressSchema {
-  const AddressSchema({this.city = ''});
-
-  final String city;
-
-  /// Creates a new [AddressSchema] instance with auto-generated UUID if needed.
-  factory AddressSchema.create({String? city}) {
-    return AddressSchema(city: city ?? '');
-  }
-
-  AddressSchemaCopyWith<AddressSchema> get copyWith =>
-      _AddressSchemaCopyWithImpl(this);
-
-  /// Converts this [AddressSchema] to a Map representation.
-  Map<String, Object?> toMap() => {'city': city};
-
-  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
-  /// of `fromMap` and `parse`.
-  Map<String, Object?> toJson() => {'city': city};
-
-  /// Builds a [AddressSchema] from [map], its `toMap()` or `toJson()` form.
-  /// [map] must already satisfy the schema: use `parse` for untrusted
-  /// input.
-  factory AddressSchema.fromMap(Map<String, Object?> map) =>
-      AddressSchema(city: map['city'] == null ? '' : map['city'] as String);
-
-  List<Object?> get _validationValues => [city];
-
-  /// Validates this [AddressSchema] against its schema. Pass [scope] (a `FieldKey`)
-  /// to re-check only that subtree — see `KeyedFormController.scopeOf`.
-  FieldErrors<String> validate([FieldKey? scope]) =>
-      addressSchema.validateValues(_validationValues, scope: scope);
-
-  /// Asynchronously validates this [AddressSchema] against its schema.
-  Future<FieldErrors<String>> validateAsync([FieldKey? scope]) =>
-      addressSchema.validateValuesAsync(_validationValues, scope: scope);
-
-  /// Static validator — assignable straight to `KeyedFormController.resolver`.
-  static FieldErrors<String> validateData(
-    AddressSchema schema, [
-    FieldKey? scope,
-  ]) => schema.validate(scope);
-
-  /// Static async validator for [AddressSchema].
-  static Future<FieldErrors<String>> validateDataAsync(
-    AddressSchema schema, [
-    FieldKey? scope,
-  ]) => schema.validateAsync(scope);
-
-  /// Validates [input], such as a decoded JSON body, against the schema
-  /// and builds a [AddressSchema] when it passes. A wrongly typed field is a
-  /// field error, never a thrown `TypeError`.
-  static KSParseResult<AddressSchema> parse(Object? input) =>
-      addressSchema.parse(input, AddressSchema.fromMap);
-
-  /// [parse] with async refinements.
-  static Future<KSParseResult<AddressSchema>> parseAsync(Object? input) =>
-      addressSchema.parseAsync(input, AddressSchema.fromMap);
-
-  /// The default `KeyedFormController.scopeOf` for [AddressSchema] — a write inside a
-  /// list row re-validates just that row, otherwise its top-level field.
-  static FieldKey? scopeOf(FieldKey writtenKey) => rowScopeOf(writtenKey);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    return other is AddressSchema && city == other.city;
-  }
-
-  @override
-  int get hashCode => city.hashCode;
-}
-
-abstract final class AddressFields {
-  static StrictFieldRef<AddressSchema, String> get city =>
-      StrictFieldRef<AddressSchema, String>.of(
-        key: FieldKey.name('city'),
-        get: (x) => x.city,
-        set: (x, v) => x.copyWith(city: v),
-      );
-}
-
 abstract interface class SignupSchemaCopyWith<T> {
   T call({
     String? email,
@@ -539,6 +443,65 @@ final class VisitActivityFieldRefs
   /// `FieldRef` to `VisitActivityFields.place`.
   FieldRef<SignupSchema, String> get place =>
       inner.then(VisitActivityFields.place);
+}
+
+abstract interface class AddressSchemaCopyWith<T> {
+  T call({String? city});
+}
+
+class _AddressSchemaCopyWithImpl
+    implements AddressSchemaCopyWith<AddressSchema> {
+  const _AddressSchemaCopyWithImpl(this._value);
+  final AddressSchema _value;
+
+  @override
+  AddressSchema call({String? city}) =>
+      AddressSchema(city: city ?? _value.city);
+}
+
+class AddressSchema {
+  const AddressSchema({this.city = ''});
+
+  final String city;
+
+  /// Creates a new [AddressSchema] instance with auto-generated UUID if needed.
+  factory AddressSchema.create({String? city}) {
+    return AddressSchema(city: city ?? '');
+  }
+
+  AddressSchemaCopyWith<AddressSchema> get copyWith =>
+      _AddressSchemaCopyWithImpl(this);
+
+  /// Converts this [AddressSchema] to a Map representation.
+  Map<String, Object?> toMap() => {'city': city};
+
+  /// [toMap] in JSON-safe form: enums are written by `name`. The inverse
+  /// of `fromMap` and `parse`.
+  Map<String, Object?> toJson() => {'city': city};
+
+  /// Builds a [AddressSchema] from [map], its `toMap()` or `toJson()` form.
+  /// [map] must already satisfy the schema: use `parse` for untrusted
+  /// input.
+  factory AddressSchema.fromMap(Map<String, Object?> map) =>
+      AddressSchema(city: map['city'] == null ? '' : map['city'] as String);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is AddressSchema && city == other.city;
+  }
+
+  @override
+  int get hashCode => city.hashCode;
+}
+
+abstract final class AddressFields {
+  static StrictFieldRef<AddressSchema, String> get city =>
+      StrictFieldRef<AddressSchema, String>.of(
+        key: FieldKey.name('city'),
+        get: (x) => x.city,
+        set: (x, v) => x.copyWith(city: v),
+      );
 }
 
 abstract interface class StopSchemaCopyWith<T> {

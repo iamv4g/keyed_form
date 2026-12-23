@@ -20,6 +20,13 @@
   as the form. Generated code now needs `keyed_form_schema` 0.2.1 or later.
   Re-run `build_runner build` to pick it up.
 
+- Fix: an inline nested object field (`'address': ks.object({...})`, not in
+  a list) generated a `validate()` that called an undefined `addressSchema`,
+  so the generated file did not compile. The nested class now gets its own
+  `validate()` / `parse` only when a top-level `addressSchema` variable or
+  function exists to call; otherwise it validates through the root, like a
+  list row.
+
 - New `page_width` builder option: generated `.kfg.dart` files are formatted
   at that width and carry `// dart format width=<page_width>` instead of the
   fixed 80. Set it in `build.yaml` to match the `formatter: page_width` in

@@ -9,10 +9,6 @@ enum Plan { free, pro }
 
 enum Tag { food, art }
 
-// The generated `AddressSchema` validates through a sibling `addressSchema`
-// (the `<field>Schema` naming convention for an inline nested object).
-final addressSchema = ks.object({'city': ks.string().min(2)});
-
 /// Covers every wire form `fromMap` / `toJson` convert: enums (scalar,
 /// nullable, list), int / double numbers, a nested object, a nested list of
 /// rows, a list of union rows, and a map.
